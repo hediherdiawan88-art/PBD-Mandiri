@@ -1,0 +1,16 @@
+{
+  "name": "pbd-mandiri",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "dependencies": {
+    "google-auth-library": "10.5.0",
+    "postgres": "3.4.8",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "scripts": {
+    "build": "node build.mjs"
+  }
+}
