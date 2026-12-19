@@ -103,14 +103,28 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
  function asNumber(v){if(typeof v==='number') return Number.isFinite(v)?v:null;let x=safeTxt(v).replace(/%|\s/g,''); if(!/^-?(?:\d+[.,])?\d+$/.test(x)) return null;return Number(x.replace(',','.'));}
  const score=(value,unit)=>value==null?'Tidak tersedia':f(value)+(unit==='%'?'%':'');
  function delta(r){
-  const current=cur(), previous=prev();
-  const record=previous?.release===current?.oldRelease?previous?.indicators.find(x=>x.code===r.code):null;
-  const old=r.oldScore!=null?{score:r.oldScore,unit:r.oldUnit}:record;
-  if(!old||old.score==null||r.score==null||r.unit!==old.unit||!current?.oldRelease||!/^(naik|turun|tetap|tidak berubah)/i.test(r.change||''))return {old,d:null};
-  if(record&&(!previous.data||!current.data||previous.data>=current.data||record.score==null||record.unit!==old.unit||record.label.toLowerCase()!==r.label.toLowerCase()||Math.abs(record.score-old.score)>.015))return {old,d:null};
-  const d=Math.round((r.score-old.score)*100)/100;
-  if((d>0&&!/^naik/i.test(r.change))||(d<0&&!/^turun/i.test(r.change)))return {old,d:null};
-  return {old,d};
+  const current=cur(), previous=rp().find(other=>other.release===current?.oldRelease);
+  const record=previous?.indicators.find(x=>x.code===r.code);
+  const embedded=r.oldScore!=null?{score:r.oldScore,unit:r.oldUnit}:null;
+  const old=embedded||record;
+  const notes=[];
+  if(old?.score==null||r.score==null)notes.push('Skor tahun ini atau skor pembanding tidak tersedia.');
+  if(old&&r.unit!==old.unit)notes.push('Satuan skor berubah.');
+  if(!current?.oldRelease)notes.push('Tahun skor pembanding tidak disebutkan dalam Rapor.');
+  if(!/^(naik|turun|tetap|tidak berubah)/i.test(r.change||''))notes.push('Rapor tidak menyatakan perubahan yang bisa dihitung.');
+  if(record){
+   if(!previous.data||!current.data||previous.data>=current.data)notes.push('Urutan tahun data kedua berkas tidak dapat dipastikan.');
+   if(record.label?.toLowerCase()!==r.label.toLowerCase()||(old&&record.unit!==old.unit))notes.push('Nama indikator atau satuan berbeda antarberkas.');
+   if(record.score==null)notes.push('Skor pada berkas pembanding tidak tersedia.');
+   if(embedded&&record.score!=null&&Math.abs(record.score-embedded.score)>.015)notes.push('Skor di kolom pembanding dan berkas tahun lalu berbeda.');
+  }
+  let d=null;
+  if(!notes.length){
+   const diff=Math.round((r.score-old.score)*100)/100;
+   if((diff>0&&!/^naik/i.test(r.change))||(diff<0&&!/^turun/i.test(r.change)))notes.push('Arah perubahan pada sumber berbeda dari selisih skor.');
+   else d=diff;
+  }
+  return {old,embedded,record,previous,notes,d};
  }
  function changeLabel(x,d){return d==null?'Tidak tersedia':d===0?'Tetap':`${d>0?'Naik':'Turun'} ${f(Math.abs(d))} ${x.unit==='%'?'pp':'poin'}`;}
  function priorityRows(r){
@@ -146,7 +160,7 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
   return list.map(a=>{
     const action=btn('Ubah','edit',a.id)+btn('Hapus','delete-act',a.id,'quiet');
     if(mode==='rkjm')return [E(a.code),E(a.program||a.name),E(a.baseline||'—'),...[0,1,2,3].map(i=>E(activityYears(a).includes(db.year+i)?(a.milestones[i]||'Direncanakan'):'—')),action];
-    if(mode==='rkt')return [E(a.code),E(a.name),E(a.person||'—'),E(a.target||'—'),E(a.month||'Belum dijadwalkan'),badge(a.fund),action];
+    if(mode==='rkt')return [E(a.code),E(a.name)+(a.carryFrom?'<br><small>Draf dari rencana '+E(a.carryFrom)+'</small>':''),E(a.person||'—'),E(a.target||'—'),E(a.month||'Belum dijadwalkan'),badge(a.fund),action];
     if(mode==='monev')return [E(a.name),E(a.person||'—'),badge(a.status),E(a.actual||'—'),money(a.spent),E(a.follow||'—'),E(a.deadline||'—'),String(a.evidence.length),btn('Catat','log',a.id)+btn('Riwayat evaluasi','history',a.id)];
     return [E(a.code),E(a.root||'—'),E(a.program||a.name),E(a.reason||a.name),E(activityYears(a).join(', ')||'Belum dijadwalkan'),action];
   });
@@ -187,7 +201,7 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
   const toolbar=`<div class="actions">${btn('Tambah kegiatan','edit','','primary')}${btn('Ambil dari prioritas','from-prior')}</div>`;
   if(page==='benahi')return section('Identifikasi, Refleksi, Benahi','Draf dari rekomendasi prioritas Rapor. Sesuaikan program, kegiatan, dan tahun pelaksanaan bersama tim sekolah.',toolbar+t(['Identifikasi','Akar masalah','Program Benahi','Kegiatan Benahi','Tahun','Aksi'],actRows(p.activities,'benahi')));
   if(page==='rkjm')return section(`RKJM ${db.year}–${db.year+3}`,'Tetapkan skor awal dan target tiap tahun saat mengubah kegiatan. Tidak ada target otomatis yang dianggap resmi.',toolbar+t(['Indikator','Program','Awal',...[0,1,2,3].map(i=>String(db.year+i)),'Aksi'],actRows(p.activities,'rkjm')));
-  if(page==='rkt')return section('Rencana Kerja Tahunan '+db.year,'Kegiatan yang dijadwalkan tahun ini langsung muncul di RKT. Tandai Berbiaya untuk membuat baris draf RKAS.',toolbar+t(['Indikator','Kegiatan','Penanggung jawab','Target','Bulan','Biaya','Aksi'],actRows(rktActs(),'rkt')));
+  if(page==='rkt')return section('Rencana Kerja Tahunan '+db.year,'Kegiatan lintas tahun dibawa sebagai draf saat tahun rencananya dibuka. Isian per tahun bisa disunting terpisah; realisasi, bukti, dan nominal anggaran tidak disalin.',toolbar+t(['Indikator','Kegiatan','Penanggung jawab','Target','Bulan','Biaya','Aksi'],actRows(rktActs(),'rkt')));
   if(page==='rkas'){
    const b=p.budget.filter(x=>total(x)===null).length;
    return `<div class="cards">${[['Pagu',p.pagu==null?'Belum diisi':money(p.pagu)],['Terhitung',b===p.budget.length&&b>0?'Belum dihitung':money(sum())],['Sisa sementara',p.pagu==null||b>0?'—':money(p.pagu-sum())],['Harga / volume belum lengkap',b]].map(([k,v])=>`<div class="tile"><span>${k}</span><strong>${v}</strong></div>`).join('')}</div>`+
@@ -321,16 +335,16 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
  function inspectIndicator(code){
   const r=cur(), x=r?.indicators.find(i=>i.code===code);
   if(!x)return;
-  const d=delta(x), notes=[];
-  if(!d.old)notes.push('Skor pembanding tidak ditemukan pada Rapor.');
-  if(x.score===null||d.old?.score===null)notes.push('Minimal satu skor tidak tersedia atau tidak dapat dibaca.');
-  if(x.change&&!/^(naik|turun|tetap|tidak berubah)/i.test(x.change))notes.push('Sumber tidak menyatakan perubahan yang bisa dihitung.');
-  if(d.old&&(x.label.toLowerCase()!==d.old.label.toLowerCase()||x.unit!==d.old.unit))notes.push('Nama indikator atau satuan berbeda antarberkas.');
-  if(prev()&&r.oldRelease!==prev().release)notes.push('Edisi Rapor pembanding berbeda dari edisi pembanding pada lembar sumber.');
-  if(d.old&&x.oldScore!==null&&d.old.score!==null&&Math.abs(x.oldScore-d.old.score)>.015)notes.push('Skor historis pada kedua berkas berbeda.');
-  modal('Jejak indikator '+x.code,`<p><strong>${E(x.label)}</strong></p>${t(['Keterangan','Sumber'],[
-   ['Berkas',E(r.filename)],['Posisi pada Excel',E('LAPORAN RAPOR · baris '+x.line)],['Tahun sesuai judul skor',E(r.release)],['Sumber data per indikator',E(x.source||'Tidak dicantumkan pada baris')],['Keterangan perubahan dari Excel',E(x.change||'Tidak dicantumkan')],['Skor tahun lalu',E(score(d.old?.score,d.old?.unit))],['Kesimpulan aplikasi',E(d.d!==null?`${d.d>=0?'+':''}${f(d.d)} ${x.unit==='%'?'poin persentase':'poin'}`:(notes.join(' ')||'Kesetaraan sumber atau tahun data belum dapat dikonfirmasi.'))]
-  ])}`);
+  const d=delta(x);
+  const rows=[
+   ['Berkas aktif',E(r.filename)],['Posisi pada Excel',E('LAPORAN RAPOR · baris '+x.line)],
+   ['Tahun sesuai judul skor',E(r.release)],['Sumber data per indikator',E(x.source||'Tidak dicantumkan pada baris')],
+   ['Skor tahun ini',E(score(x.score,x.unit))],['Kolom pembanding'+(r.oldRelease?' '+r.oldRelease:''),E(score(d.embedded?.score,d.embedded?.unit))],
+   ['Berkas pembanding terpisah',E(d.previous?(d.previous.filename+' · '+score(d.record?.score,d.record?.unit)):'Belum diunggah untuk tahun pembanding')],
+   ['Keterangan perubahan dari Excel',E(x.change||'Tidak dicantumkan')],
+   ['Kesimpulan aplikasi',E(d.d!==null?changeLabel(x,d.d):d.notes.join(' '))]
+  ];
+  modal('Jejak indikator '+x.code,'<p><strong>'+E(x.label)+'</strong></p>'+t(['Keterangan','Sumber'],rows));
  }
  function priorityForm(id,old=null){
   const rec=cur()?.indicators.find(x=>x.code===id);
@@ -483,6 +497,33 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
   p.budget.push({id:uid(),activity:a.id,sourceName:a.name,sourceMonth:a.month,description:a.name,month:a.month,qty:null,unit:'',price:null,source:'',code:''});
   return true;
  }
+ function prepareAnnualPlan(rapor=cur()){
+  const school=sch();
+  if(!school||(!rapor&&!Object.keys(school.plans).length))return;
+  const p=pwrite();
+  seedPlan(p,rapor);
+  const annualEntries=Object.entries(school.plans)
+    .filter(([y])=>Number(y)<db.year).sort((a,b)=>Number(b[0])-Number(a[0]));
+  for(const [sourceYear,previous] of annualEntries){
+   for(const src of previous.activities){
+    if(src.carryFrom||!activeThisYear(src)||(p.skippedAnnual||[]).includes(src.id))continue;
+    if((p.skippedActivities||[]).includes(src.originKey||src.origin)||p.activities.some(a=>a.id===src.id))continue;
+    const same=src.originKey||src.origin;
+    const idx=same?p.activities.findIndex(a=>(a.originKey||a.origin)===same):-1;
+    const local=idx<0?null:p.activities[idx];
+    const untouched=local?.autoDraft&&!local.carryFrom&&local.status===states[0]&&local.spent==null&&!local.date&&!local.evaluation&&!local.follow&&!local.actual&&!local.deadline&&!local.evidence?.length&&!local.checks?.length&&!p.budget.some(b=>b.activity===local.id);
+    if(local&&!untouched)continue;
+    const a=newActivity(src.code,src.root,src.name,src.reason);
+    for(const k of ['id','origin','originKey','program','mapping','person','target','measure','baseline','month','fund','start','finish'])if(src[k]!=null)a[k]=src[k];
+    a.years=activityYears(src);
+    a.milestones=[0,1,2,3].map(i=>src.milestones?.[db.year+i-Number(sourceYear)]||'');
+    a.autoDraft=false;
+    a.carryFrom=Number(sourceYear);
+    if(idx<0)p.activities.push(a);else p.activities[idx]=a;
+    ensureBudget(p,a);
+   }
+  }
+ }
  function xml(x){return E(String(x??'').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,''));}
  function word(d,part,target){
   const enc=new TextEncoder();
@@ -553,7 +594,7 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
   if(a==='log')return editLog(actBy(id));
   if(a==='delete-act'){
    if(!confirm('Hapus kegiatan dan catatan pelaksanaannya? Baris belanja terkait tetap ada untuk ditinjau.'))return;
-   return tx(()=>{const p=pwrite(), item=actBy(id);if(item?.originKey)(p.skippedActivities??=[]).push(item.originKey);p.activities=p.activities.filter(x=>x.id!==id);});
+   return tx(()=>{const p=pwrite(), item=actBy(id);if(item?.originKey)(p.skippedActivities??=[]).push(item.originKey);if(item)(p.skippedAnnual??=[]).push(item.id);p.activities=p.activities.filter(x=>x.id!==id);});
   }
   if(a==='from-prior'){
    if(!cur()||!plan().priority.length) return toast('Pilih prioritas sekolah di Hasil Analisis terlebih dahulu.',true);
@@ -625,9 +666,9 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
       for(const [k,v] of Object.entries(r.profile||{}))if(v&&!sch()[k])sch()[k]=v;
      }
      selectedReport='';
-     seedPlan(pwrite(),rp()[0]);
+     prepareAnnualPlan(rp()[0]);
     },'Rapor siap. Data hanya tersimpan di tab ini.');
-    if(ok){pending=null;nav('analysis');toast('Rapor siap. Pratinjau dan draf rencana tersedia sesuai rekomendasi sumber.');}
+    if(ok){pending=null;nav('analysis');toast('Rapor siap. Untuk melanjutkan setelah tutup tab, unduh Cadangan Data terlebih dahulu.');}
    }
    if(id==='prior-form'){
     if(!d.note.trim())throw Error('Tulis alasan pemilihan prioritas.');
@@ -679,14 +720,14 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
     }));
     ok=tx(()=>{const x=pwrite().activities.find(x=>x.id===d.id);for(const k of ['status','actual','date','evaluation','follow','deadline'])x[k]=d[k];x.spent=val(d.spent);x.evidence=x.evidence.filter((_,i)=>!rem.includes(i)).concat(evidence);});
    }
-   if(id==='restore-form'){if(d.file.size>12e6)throw Error('Cadangan terlalu besar untuk penyimpanan browser.');const x=validate(JSON.parse(await d.file.text()));ok=tx(()=>{db=x;selectedReport='';},'Cadangan dipulihkan di tab ini.');}
+   if(id==='restore-form'){if(d.file.size>12e6)throw Error('Cadangan terlalu besar untuk penyimpanan browser.');const x=validate(JSON.parse(await d.file.text()));ok=tx(()=>{db=x;selectedReport='';prepareAnnualPlan();},'Cadangan dipulihkan di tab ini.');}
    if(ok){if(drafting)try{draftStore.removeItem(drafting);}catch{}close();}
   }catch(e){if($('#dialog').open){let m=$('#modal-error');if(!m){m=document.createElement('p');m.id='modal-error';m.className='error';$('#dialog-body').prepend(m);}m.textContent=e.message;}else toast(e.message,true);}finally{if(running)await busyEnd();}
  }
  async function change(ev){
   const x=ev.target;
-  if(x.id==='school-picker'){tx(()=>{db.school=x.value;selectedReport='';pending=null;},'');return;}
-  if(x.id==='year-picker'){if(!x.checkValidity()||!x.value){paint();return toast('Tahun rencana harus di antara 2000 dan 2100.',true);}return tx(()=>{db.year=Number(x.value);selectedReport='';if(sch()&&cur())seedPlan(pwrite(),cur());},'');}
+  if(x.id==='school-picker'){tx(()=>{db.school=x.value;selectedReport='';pending=null;prepareAnnualPlan();},'');return;}
+  if(x.id==='year-picker'){if(!x.checkValidity()||!x.value){paint();return toast('Tahun rencana harus di antara 2000 dan 2100.',true);}return tx(()=>{db.year=Number(x.value);selectedReport='';prepareAnnualPlan();},'');}
   if(x.id==='rapor-picker'){const e=x.value;return tx(()=>{const p=pwrite();p.edition=Number(e);p.manualEdition=true;selectedReport='';},'Edisi Rapor aktif disimpan untuk tahun rencana ini.');}
   if(x.form&&x.closest('#dialog')&&x.type!=='file')captureDraft(x.form);
   if(x.id==='xlsx'){
@@ -707,8 +748,8 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
  }
  async function boot(){
   try{const saved=draftStore.getItem(key);if(saved)db=validate(JSON.parse(saved));}catch{volatile=true;}
-  if(sch()&&cur()&&(!plan().seededFromRapor&&!plan().edition&&!plan().priority.length&&!plan().activities.length)&&priorityRows(cur()).length){
-   const old=clone(db);try{seedPlan(pwrite(),cur());draftStore.setItem(key,JSON.stringify(db));}catch{db=old;volatile=true;}
+  if(sch()){
+   const old=clone(db), before=JSON.stringify(db);try{prepareAnnualPlan();const after=JSON.stringify(db);if(before!==after)draftStore.setItem(key,after);}catch{db=old;volatile=true;}
   }
   $('.layout').hidden=false;
   document.addEventListener('click',action);
