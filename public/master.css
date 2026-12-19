@@ -80,3 +80,31 @@ dialog{width:min(760px,calc(100% - 24px));max-height:88dvh;color:inherit;border:
 @media(max-width:760px){.hero .hero-art{display:block;width:min(100%,360px);margin:0 auto}.hero .hero-art svg{max-height:170px}.hero .hero-art img{display:none}}
 .trial-note{font-size:.87rem;color:#31545a}.scope #school-picker{min-width:0;max-width:min(46vw,250px)}.panel #feedback-status:not(:empty){background:#e4f6ef;color:#174b3d;border-radius:12px;padding:10px}
 #bar .mobile{flex:0 0 auto;min-width:40px}
+
+/* Motion is part of the dashboard graphic, not tied to JS or loading state. */
+.hero-art{isolation:isolate}
+.hero-art .hero-route{animation:pbd-flow 1.9s linear infinite}
+.hero-node-glow{opacity:.2;animation:pbd-beacon 5s ease-in-out infinite}
+.hero-node-glow.pulse-1{animation-delay:-4s}
+.hero-node-glow.pulse-2{animation-delay:-3s}
+.hero-node-glow.pulse-3{animation-delay:-2s}
+.hero-node-glow.pulse-4{animation-delay:-1s}
+@keyframes pbd-flow{to{stroke-dashoffset:-42}}
+@keyframes pbd-beacon{0%,42%,100%{opacity:.14}16%{opacity:.84}}
+@media(max-width:850px){.hero .hero-art{display:block;width:min(100%,400px);margin:0 auto}.hero-art svg{max-height:182px}}
+@media(prefers-reduced-motion:reduce){
+ .hero-tracer{display:none}
+ .hero-art .hero-route{animation:none!important}
+ .hero-art .hero-node-glow{animation-duration:7s!important;animation-iteration-count:infinite!important}
+}
+.analysis-tools{justify-content:flex-end}
+.analysis-tabs button{background:transparent;box-shadow:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--muted,#586671)}
+.analysis-tabs button[aria-pressed="true"]{border-bottom-color:#138278;color:#0c3e43;font-weight:750}
+.analysis-data table{min-width:740px}
+.analysis-data td:first-child,.analysis-data td:nth-child(4),.analysis-data td:nth-child(5){white-space:nowrap}
+.badge.medium{color:#825311;background:#fff2c9}
+.badge.neutral{color:#4f5968;background:#e9edf3}
+.root-list{margin:0;padding-left:1.1rem;min-width:12rem}
+.root-list li+li{margin-top:.32rem}
+.import-item h3{margin:14px 0 7px}
+.planning-detail{padding:10px 0}.planning-detail summary{cursor:pointer;font-weight:650;margin-bottom:12px}

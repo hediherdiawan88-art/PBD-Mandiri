@@ -60,7 +60,7 @@ const PBD=(function(){
   c.innerHTML=render();c.classList.remove('enter');
   if(!reduce()){void c.offsetWidth;c.classList.add('enter');}
   count();
-  animateHero(c);
+
  }
 
  const IC={review:'M4 5h16v14H4zM8 10h8M8 14h8M8 18h5',help:'M3 5h7a2 2 0 012 2v13a3 3 0 00-3-3H3zM21 5h-7a2 2 0 00-2 2v13a3 3 0 013-3h6z',home:'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10',school:'M3 9l9-5 9 5-9 5-9-5zM7 12v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5',import:'M12 3v12m0 0l-4-4m4 4l4-4M4 20h16',analysis:'M4 20V10m6 10V4m6 16v-7m4 7H2',benahi:'M9 18h6M10 22h4M12 2a7 7 0 00-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0012 2z',rkjm:'M3 12h4l3-8 4 16 3-8h4',rkt:'M4 5h16v15H4zM4 10h16M8 3v4m8-4v4',rkas:'M3 7h18v12H3zM3 11h18M7 15h3',monev:'M3 12a9 9 0 1018 0 9 9 0 00-18 0zM8 12l3 3 5-6',report:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5',doc:'M4 6a2 2 0 012-2h4l2 2h6a2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2z',backup:'M12 3C7 3 4 4.5 4 6.5v11C4 19.5 7 21 12 21s8-1.5 8-3.5v-11C20 4.5 17 3 12 3zM4 6.5C4 8.5 7 10 12 10s8-1.5 8-3.5M4 12c0 2 3 3.5 8 3.5s8-1.5 8-3.5'};
@@ -68,39 +68,13 @@ IC.feedback='M4 4h16v12H9l-5 4zM8 8h8M8 12h6';
 const groups=[['Mulai',['home','school','import']],['Perencanaan',['analysis','benahi','rkjm','rkt','rkas']],['Pelaksanaan dan telaah',['monev','review']],['Dokumen dan data',['report','doc','backup','help','feedback']]];
 const SKEL='<div class="skel k1"></div><div class="cards">'+'<div class="skel k2"></div>'.repeat(4)+'</div><div class="skel k3"></div>';
 const ROUTE='M28 168C60 168 70 92 100 92S140 136 172 136S212 62 244 62S284 104 300 104';
-const ART=()=>'<svg viewBox="0 0 320 220" aria-hidden="true"><path class="hero-route" d="'+ROUTE+'" fill="none" stroke="url(#lg)" stroke-width="2.5" stroke-dasharray="4 7" opacity=".8"/>'+[[28,168,'Rapor',-14],[100,92,'Prioritas',-14],[172,136,'Kegiatan',24],[244,62,'Anggaran',-14],[300,104,'Evaluasi',24]].map(([x,y,l,o])=>`<circle class="hero-node-glow" cx="${x}" cy="${y}" r="11" fill="#7ff0dc" opacity="0"/><circle cx="${x}" cy="${y}" r="9" fill="#0a2530" stroke="#5eead4" stroke-width="2"/><circle class="hero-node-core" cx="${x}" cy="${y}" r="3.5" fill="#fff"/><text x="${x}" y="${y+o}" text-anchor="middle">${l}</text>`).join('')+'<g class="hero-tracer" transform="translate(28 168)" visibility="hidden"><circle r="12" fill="#5eead4" opacity=".36"/><circle r="6" fill="#acfdf4"/><circle r="2.5" fill="#fff"/></g></svg>';
-function animateHero(container){
- const route=container.querySelector('.hero-route'), dot=container.querySelector('.hero-tracer');
- if(!route||!dot)return;
- const halos=Array.from(container.querySelectorAll('.hero-node-glow')), cores=Array.from(container.querySelectorAll('.hero-node-core'));
- const config=matchMedia('(prefers-reduced-motion: reduce)'), length=route.getTotalLength();
- let start=null,last=0;
- function frame(now){
-  if(!route.isConnected)return;
-  if(start===null)start=now;
-  if(now-last>=27||!last){
-   last=now;
-   const still=config.matches, phase=((now-start)%(still?6300:4300))/(still?6300:4300);
-   if(still){
-    dot.setAttribute('visibility','hidden');
-    for(const [i,h] of halos.entries()){
-     const c=(phase*halos.length-i+halos.length)%halos.length, v=c<1?Math.sin(c*Math.PI)**2:0;
-     h.setAttribute('opacity',(v*.62).toFixed(2));
-     cores[i].setAttribute('fill',v>.48?'#8dffed':'#fff');
-    }
-   }else{
-    const p=route.getPointAtLength(length*phase);
-    dot.setAttribute('transform',`translate(${p.x.toFixed(2)} ${p.y.toFixed(2)})`);
-    dot.setAttribute('visibility','visible');
-    dot.setAttribute('opacity',String(Math.min(1,phase*20+.25,(1-phase)*22+.2)));
-    for(const h of halos)if(h.getAttribute('opacity')!=='0')h.setAttribute('opacity','0');
-    for(const c of cores)if(c.getAttribute('fill')!=='#fff')c.setAttribute('fill','#fff');
-   }
-  }
-  requestAnimationFrame(frame);
- }
- requestAnimationFrame(frame);
-}
+const ART=()=>`<svg viewBox="0 0 320 220" aria-hidden="true">
+ <defs><linearGradient id="pbd-hero-ink"><stop stop-color="#7ff0dc"/><stop offset=".52" stop-color="#62e3fb"/><stop offset="1" stop-color="#b3a3ff"/></linearGradient></defs>
+ <path d="${ROUTE}" fill="none" stroke="#69eaff" stroke-width="10" opacity=".1"/>
+ <path class="hero-route" d="${ROUTE}" fill="none" stroke="url(#pbd-hero-ink)" stroke-width="3" stroke-dasharray="6 8"/>
+ ${[[28,168,'Rapor',-19],[100,92,'Prioritas',-19],[172,136,'Kegiatan',28],[244,62,'Anggaran',-19],[300,104,'Evaluasi',28]].map(([x,y,l,o],i)=>`<circle class="hero-node-glow pulse-${i}" cx="${x}" cy="${y}" r="15" fill="#7ff0dc"/><circle cx="${x}" cy="${y}" r="9" fill="#0a2530" stroke="#7ff0dc" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="3" fill="#fff"/><text x="${x}" y="${y+o}" text-anchor="middle">${l}</text>`).join('')}
+ <g class="hero-tracer"><animateMotion dur="4s" repeatCount="indefinite" path="${ROUTE}"/><circle r="13" fill="#48eaff" opacity=".35"/><circle r="7" fill="#63f3ff"/><circle r="3.5" fill="white"/></g>
+ </svg>`;
 function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEach(el=>{const n=+el.dataset.n;if(!n)return;const s0=performance.now();(function s(now){const p=Math.min(1,(now-s0)/900);el.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(s);})(s0);});}
  function toast(m,bad=false){const el=$('#notice');clearTimeout(toastTimer);el.textContent=m;el.classList.toggle('error',bad);if(m)toastTimer=setTimeout(()=>{el.textContent='';},bad?8000:4800);}
  function tx(fn,msg='Perubahan disimpan di sesi ini.'){
@@ -127,20 +101,54 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
  function newActivity(code='',root='',name='',reason=''){return {id:uid(),code,root,name,reason,start:db.year,finish:db.year,person:'',target:'',baseline:'',measure:'',checks:[],milestones:['','','',''],month:months[0],fund:'Belum diputuskan',status:states[0],actual:'',spent:null,evaluation:'',follow:'',deadline:'',date:'',evidence:[]};}
  function safeTxt(raw){return String(raw??'').trim();}
  function asNumber(v){if(typeof v==='number') return Number.isFinite(v)?v:null;let x=safeTxt(v).replace(/%|\s/g,''); if(!/^-?(?:\d+[.,])?\d+$/.test(x)) return null;return Number(x.replace(',','.'));}
+ const score=(value,unit)=>value==null?'Tidak tersedia':f(value)+(unit==='%'?'%':'');
  function delta(r){
-  const old=prev()?.indicators.find(x=>x.code===r.code);
-  if(!old||old.score===null||r.score===null||r.unit!==old.unit||r.label.toLowerCase()!==old.label.toLowerCase()||!cur()?.data||!prev()?.data||cur().data<=prev().data||cur().oldRelease!==prev().release||r.oldScore===null||r.oldUnit!==old.unit||Math.abs(r.oldScore-old.score)>.015||!/^(naik|turun|tetap|tidak berubah)/i.test(r.change))return {old,d:null};
-  return {old,d:r.score-old.score};
+  const current=cur(), previous=prev();
+  const record=previous?.release===current?.oldRelease?previous?.indicators.find(x=>x.code===r.code):null;
+  const old=r.oldScore!=null?{score:r.oldScore,unit:r.oldUnit}:record;
+  if(!old||old.score==null||r.score==null||r.unit!==old.unit||!current?.oldRelease||!/^(naik|turun|tetap|tidak berubah)/i.test(r.change||''))return {old,d:null};
+  if(record&&(!previous.data||!current.data||previous.data>=current.data||record.score==null||record.unit!==old.unit||record.label.toLowerCase()!==r.label.toLowerCase()||Math.abs(record.score-old.score)>.015))return {old,d:null};
+  const d=Math.round((r.score-old.score)*100)/100;
+  if((d>0&&!/^naik/i.test(r.change))||(d<0&&!/^turun/i.test(r.change)))return {old,d:null};
+  return {old,d};
+ }
+ function changeLabel(x,d){return d==null?'Tidak tersedia':d===0?'Tetap':`${d>0?'Naik':'Turun'} ${f(Math.abs(d))} ${x.unit==='%'?'pp':'poin'}`;}
+ function priorityRows(r){
+  const rows=new Map();
+  for(const rec of r?.recs.filter(x=>x.prior).sort((a,b)=>(a.priorityLine??a.line)-(b.priorityLine??b.line))||[]){
+   if(!rows.has(rec.code))rows.set(rec.code,[]);
+   rows.get(rec.code).push(rec);
+  }
+  return [...rows.entries()];
+ }
+ function rootsFor(r,code,preferred=true){
+  const own=r.recs.filter(x=>x.code===code), pri=own.filter(x=>x.prior);
+  return preferred&&pri.length?pri:own;
+ }
+ function rootLabel(rapor,rec){
+  const rootCode=rec.root.match(/^[A-Z]\.\d+(?:\.\d+)*/i)?.[0]?.toUpperCase();
+  const indicator=rapor.indicators.find(i=>i.code===rootCode);
+  return rec.root+(indicator?.score!=null?` (${score(indicator.score,indicator.unit)})`:'');
+ }
+ function priorPreview(r){
+  return t(['Urutan','Prioritas','Capaian','Skor '+r.release,'Akar masalah'],priorityRows(r).map(([code,recs],i)=>{
+   const x=r.indicators.find(j=>j.code===code);
+   return [i+1,E(code+' '+(x?.label||'')),ratingBadge(x?.rating||recs[0].rating),E(score(x?.score??recs[0].score,x?.score!=null?x.unit:recs[0].unit)),rootList(r,recs)];
+  }));
+ }
+ function rootList(r,recs){return recs.length?'<ul class="root-list">'+[...new Set(recs.map(rec=>rootLabel(r,rec)))].map(z=>'<li>'+E(z)+'</li>').join('')+'</ul>':'—';}
+ function ratingBadge(label){
+  return badge(label||'Tidak tersedia',/kurang|rendah/i.test(label)?'warn':/sedang/i.test(label)?'medium':!label||/tidak tersedia/i.test(label)?'neutral':'');
  }
  function alerts(){return main().filter(r=>/kurang/i.test(r.rating)||delta(r).d<=-5&&delta(r).d!==null).sort((a,b)=>(delta(a).d??0)-(delta(b).d??0));}
  function reason(r){const d=delta(r).d;return [(/kurang/i.test(r.rating)?'Capaian Kurang':''),(d!==null&&d<=-5?`Turun ${f(Math.abs(d))} ${r.unit==='%'?'poin persentase':'poin'}`:'')].filter(Boolean).join(' · ');}
  function actRows(list,mode){
   return list.map(a=>{
     const action=btn('Ubah','edit',a.id)+btn('Hapus','delete-act',a.id,'quiet');
-    if(mode==='rkjm')return [E(a.code),E(a.name),E(a.baseline||'—'),...a.milestones.map(E),action];
-    if(mode==='rkt')return [E(a.code),E(a.name),E(a.person||'—'),E(a.target||'—'),E(a.month),badge(a.fund),action];
+    if(mode==='rkjm')return [E(a.code),E(a.program||a.name),E(a.baseline||'—'),...[0,1,2,3].map(i=>E(activityYears(a).includes(db.year+i)?(a.milestones[i]||'Direncanakan'):'—')),action];
+    if(mode==='rkt')return [E(a.code),E(a.name),E(a.person||'—'),E(a.target||'—'),E(a.month||'Belum dijadwalkan'),badge(a.fund),action];
     if(mode==='monev')return [E(a.name),E(a.person||'—'),badge(a.status),E(a.actual||'—'),money(a.spent),E(a.follow||'—'),E(a.deadline||'—'),String(a.evidence.length),btn('Catat','log',a.id)+btn('Riwayat evaluasi','history',a.id)];
-    return [E(a.code),E(a.root||'—'),E(a.name),E(a.reason||'—'),E(`${a.start}–${a.finish}`),action];
+    return [E(a.code),E(a.root||'—'),E(a.program||a.name),E(a.reason||a.name),E(activityYears(a).join(', ')||'Belum dijadwalkan'),action];
   });
  }
  function paint(animated=false){const token=++paintTok;
@@ -160,7 +168,7 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
 
   if(page==='review'&&s)return reviewPage();
   if(page==='home'){
-   const next=!s?['Mulai: unggah Rapor','import']:!r?['Lanjutkan: impor Rapor','import']:!p.priority.length?['Lanjutkan: pilih prioritas','analysis']:!p.activities.length?['Lanjutkan: susun Benahi','benahi']:['Lanjutkan: buka RKT','rkt'];
+   const next=!s?['Mulai: unggah Rapor','import']:!r?['Lanjutkan: impor Rapor','import']:!p.priority.length?['Lanjutkan: pilih prioritas','analysis']:!p.activities.length?['Lanjutkan: susun Benahi','benahi']:['Lanjutkan: tinjau draf Benahi','benahi'];
    return `<div class="hero"><div class="hero-t"><div class="eyebrow">Dari Rapor ke tindak lanjut</div><h2>Rencana kerja yang bisa ditelusuri.</h2><p>Unggah Rapor Pendidikan Excel. Nama sekolah, NPSN, dan indikator dibaca dari berkas. Lanjutkan menyusun rencana, lalu unduh hasilnya.</p>${btn(next[0],'go',next[1],'primary')}</div><div class="hero-art">${ART()}</div></div><div class="cards">${[['Rapor dibaca',rp().length],['Prioritas sekolah',p.priority.length],['Kegiatan rencana',p.activities.length],['Belanja terhitung',money(sum())]].map(([l,v])=>`<div class="tile"><span>${l}</span><strong${typeof v==='number'?` data-n="${v}"`:''}>${v}</strong></div>`).join('')}</div>`+
     section('Perlu perhatian','Sinyal awal, bukan prioritas resmi atau keputusan sekolah.',t(['Indikator','Skor','Alasan'],alerts().slice(0,10).map(x=>[E(x.code+' '+x.label),E(f(x.score)+(x.unit==='%'?'%':'')),E(reason(x))])))+
     section('Prioritas kerja tim','Pilih tahap sesuai pekerjaan sekolah. Telaah dan penetapan dilakukan setelah rencana siap.',`<div class="actions">${link('1. Cek Rapor','import')}${link('2. Susun rencana','analysis')}${link('3. Catat pelaksanaan','monev')+link('Cek kesiapan dokumen','review')}</div>`)+section('Bantu uji coba','Coba impor Rapor, lihat analisis, atau unduh satu laporan. Ceritakan bagian yang masih membuat ragu.',btn('Beri masukan','go','feedback'));
@@ -169,26 +177,26 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
   if(page==='school')return section('Profil aktif','Perubahan profil tidak mengubah Rapor sumber.',form('school-form',
     `<div class="fields">${field('NPSN','npsn',db.school,'text','required pattern="[0-9]{8}" maxlength="8"'+(s?' readonly':''))}${field('Nama sekolah','name',s?.name,'text','required')}${field('Alamat','address',s?.address)}${field('Kepala sekolah','principal',s?.principal)}${field('Ketua tim / penyusun','chair',s?.chair)}</div>${area('Visi','vision',s?.vision)}${area('Misi','mission',s?.mission)}`));
   if(page==='backup')return section('Cadangkan atau pindahkan data','Isian disimpan selama tab ini terbuka, termasuk saat halaman dimuat ulang. Unduh cadangan JSON untuk melanjutkan setelah menutup tab atau pindah perangkat.',`<div class="actions">${btn('Unduh cadangan lengkap','backup','','primary')}${btn('Pulihkan cadangan','restore')}</div><p>Cadangan berisi data sekolah dan lampiran. Bagikan hanya kepada pihak berwenang.</p>`);
-  if(page==='import')return section('Impor Rapor Pendidikan','Pilih Excel (.xlsx) asli dari Rapor Pendidikan. Bisa memilih beberapa edisi untuk sekolah yang sama. Berkas tidak dikirim ke server.',`<input id="xlsx" type="file" accept=".xlsx" multiple><div id="preview"></div>`)+section('Arsip Rapor','Edisi mengikuti judul kolom skor. Tahun AN dan tanggal pemutakhiran ditampilkan terpisah; tahun terbit hanya dicatat jika diketahui.',t(['Edisi di berkas','Tahun AN literasi','Tahun terbit (konfirmasi)','Berkas diperbarui','Indikator','Sumber'],rp().map(x=>[x.release,x.data??'—',x.publication??'—',E(x.updated||'—'),x.indicators.length,E(x.filename)])));
+  if(page==='import')return section('Impor Rapor Pendidikan','Pilih Excel (.xlsx) asli dari Rapor Pendidikan. Bisa memilih beberapa edisi untuk sekolah yang sama. Berkas tidak dikirim ke server.',`<input id="xlsx" type="file" accept=".xlsx" multiple><div id="preview"></div>`)+section('Arsip Rapor','Edisi mengikuti judul kolom skor. Tahun AN dan tanggal pemutakhiran ditampilkan terpisah; tahun terbit hanya dicatat jika diketahui.',t(['Edisi di berkas','Tahun AN literasi','Tahun terbit (konfirmasi)','Berkas diperbarui','Indikator','Sumber'],rp().map(x=>[x.release,x.data??'—',x.publication??'—',E(x.updated||'—'),x.indicators.length,E(x.filename)])))+rp().map(x=>section('Pratinjau prioritas Rapor '+x.release,'Urutan, skor, dan akar masalah dari lembar rekomendasi prioritas.',priorPreview(x))).join('');
   if(!s)return section('Unggah Rapor terlebih dahulu','Nama sekolah, indikator dan rekomendasi diambil dari berkas Excel Rapor Pendidikan.',btn('Unggah Rapor','go','import','primary'));
   if(page==='analysis'){
    if(!r)return section('Rapor belum tersedia','Impor Rapor untuk melihat indikator dan rekomendasi.',link('Impor Rapor','import'));
-   const controls=`<div class="actions tabs">${[['utama','Indikator utama'],['sub','Subindikator'],['rek','Rekomendasi'],['prior','Prioritas sekolah']].map(([k,l])=>btn(l,'tab',k,tab===k?'primary':'')).join('')}<select id="rapor-picker" aria-label="Rilis Rapor">${rp().map(x=>opt(x.release,`Rapor ${x.release}`,r.release)).join('')}</select><input id="query" placeholder="Cari kode atau kata" value="${E(search)}"></div>`;
-   return section('Edisi Rapor '+r.release,`Tahun AN literasi: ${r.data??'belum dikonfirmasi'}${prev()?` · Pembanding: rilis ${prev().release}`:''}. Sinyal dari aplikasi tidak otomatis menjadi prioritas sekolah.`,controls+'<div id="analysis-table">'+analysisTable()+'</div>');
+   const controls=`<div class="actions analysis-tools">${btn('Cetak PDF','print','current-analysis')}${btn('Excel','excel','current-analysis')}<input id="query" aria-label="Cari indikator atau akar masalah" placeholder="Cari indikator atau akar masalah" value="${E(search)}"><select id="rapor-picker" aria-label="Rilis Rapor">${rp().map(x=>opt(x.release,`Rapor ${x.release}`,r.release)).join('')}</select></div><div class="actions tabs analysis-tabs">${[['utama','Indikator utama'],['sub','Subindikator'],['rek','Rekomendasi'],['prior','Prioritas']].map(([k,l])=>`<button type="button" data-act="tab" data-id="${k}" aria-pressed="${tab===k}">${l}</button>`).join('')}</div>`;
+   return section('Edisi Rapor '+r.release,`Tahun AN literasi: ${r.data??'belum dikonfirmasi'} · Skor tahun lalu mengikuti kolom pembanding pada Rapor. Perubahan tampil hanya jika dapat dibandingkan.`,controls+'<div id="analysis-table">'+analysisTable()+'</div>');
   }
   const toolbar=`<div class="actions">${btn('Tambah kegiatan','edit','','primary')}${btn('Ambil dari prioritas','from-prior')}</div>`;
-  if(page==='benahi')return section('Identifikasi, Refleksi, Benahi','Sunting draf sesuai hasil refleksi tim sekolah.',toolbar+t(['Indikator','Akar masalah','Kegiatan Benahi','Uraian','Tahun','Aksi'],actRows(p.activities,'benahi')));
+  if(page==='benahi')return section('Identifikasi, Refleksi, Benahi','Draf dari rekomendasi prioritas Rapor. Sesuaikan program, kegiatan, dan tahun pelaksanaan bersama tim sekolah.',toolbar+t(['Identifikasi','Akar masalah','Program Benahi','Kegiatan Benahi','Tahun','Aksi'],actRows(p.activities,'benahi')));
   if(page==='rkjm')return section(`RKJM ${db.year}–${db.year+3}`,'Tetapkan skor awal dan target tiap tahun saat mengubah kegiatan. Tidak ada target otomatis yang dianggap resmi.',toolbar+t(['Indikator','Program','Awal',...[0,1,2,3].map(i=>String(db.year+i)),'Aksi'],actRows(p.activities,'rkjm')));
-  if(page==='rkt')return section('Rencana Kerja Tahunan '+db.year,'Kegiatan berbiaya ditarik ke rancangan RKAS hanya setelah dipilih. Periode kegiatan diatur di formulir.',toolbar+t(['Indikator','Kegiatan','Penanggung jawab','Target','Bulan','Biaya','Aksi'],actRows(p.activities.filter(a=>a.start<=db.year&&a.finish>=db.year),'rkt')));
+  if(page==='rkt')return section('Rencana Kerja Tahunan '+db.year,'Kegiatan yang dijadwalkan tahun ini langsung muncul di RKT. Tandai Berbiaya untuk membuat baris draf RKAS.',toolbar+t(['Indikator','Kegiatan','Penanggung jawab','Target','Bulan','Biaya','Aksi'],actRows(rktActs(),'rkt')));
   if(page==='rkas'){
    const b=p.budget.filter(x=>total(x)===null).length;
-   return `<div class="cards">${[['Pagu',p.pagu==null?'Belum diisi':money(p.pagu)],['Terhitung',money(sum())],['Sisa sementara',p.pagu==null?'—':money(p.pagu-sum())],['Harga / volume belum lengkap',b]].map(([k,v])=>`<div class="tile"><span>${k}</span><strong>${v}</strong></div>`).join('')}</div>`+
+   return `<div class="cards">${[['Pagu',p.pagu==null?'Belum diisi':money(p.pagu)],['Terhitung',b===p.budget.length&&b>0?'Belum dihitung':money(sum())],['Sisa sementara',p.pagu==null||b>0?'—':money(p.pagu-sum())],['Harga / volume belum lengkap',b]].map(([k,v])=>`<div class="tile"><span>${k}</span><strong>${v}</strong></div>`).join('')}</div>`+
     section('Rancangan RKAS '+db.year,'Hanya rancangan kerja, bukan input atau dokumen resmi ARKAS.',`<div class="actions">${btn('Tarik dari RKT','from-rkt','','primary')}${btn('Tambah belanja','budget')}${btn('Atur pagu','pagu')}${btn('Pagu per sumber','cap')}</div>`+(p.pagu!==null&&sum()>p.pagu?'<p class="warning">Total tercatat melebihi pagu.</p>':'')+
     t(['Kegiatan','Uraian','Bulan','Volume','Harga satuan','Total','Sumber / kode','Status','Aksi'],p.budget.map(b=>{
-     const a=actBy(b.activity), stale=b.activity&&(!a||a.fund!=='Berbiaya'||a.name!==b.sourceName||a.month!==b.sourceMonth||a.start>db.year||a.finish<db.year);return [E(a?.name||b.sourceName||'Belanja manual'),E(b.description),E(b.month),E(b.qty==null?'—':f(b.qty)+' '+b.unit),money(b.price),money(total(b)),E([b.source,b.code].filter(Boolean).join(' / ')),stale?badge('Tinjau perubahan RKT','warn'):badge('Draf'),btn('Ubah','budget',b.id)+btn('Hapus','delete-budget',b.id,'quiet')];
+     const a=actBy(b.activity), stale=b.activity&&(!a||a.fund!=='Berbiaya'||a.name!==b.sourceName||a.month!==b.sourceMonth||!activeThisYear(a));return [E(a?.name||b.sourceName||'Belanja manual'),E(b.description),E(b.month),E(b.qty==null?'—':f(b.qty)+' '+b.unit),money(b.price),money(total(b)),E([b.source,b.code].filter(Boolean).join(' / ')),stale?badge('Tinjau perubahan RKT','warn'):badge('Draf'),btn('Ubah','budget',b.id)+btn('Hapus','delete-budget',b.id,'quiet')];
     })))+section('Ringkasan per sumber dana','Bandingkan pagu dan belanja. Nama sumber diambil dari baris belanja; pagu yang belum diisi tidak dihitung nol.',t(['Sumber','Pagu','Belanja terhitung','Sisa','Belum dihitung'],fundRows().map(x=>[E(x[0]),money(x[1]),money(x[2]),x[3]===null?'—':money(x[3]),x[4]])));
   }
-  if(page==='monev')return section('Monitoring, evaluasi, dan tindak lanjut','Pisahkan bukti realisasi dari rencana. Isi refleksi dan tindak lanjut setelah kegiatan.',t(['Kegiatan','PJ','Status','Realisasi','Biaya nyata','Tindak lanjut','Batas waktu','Bukti','Aksi'],actRows(p.activities,'monev')));
+  if(page==='monev')return section('Monitoring, evaluasi, dan tindak lanjut','Pisahkan bukti realisasi dari rencana. Isi refleksi dan tindak lanjut setelah kegiatan.',t(['Kegiatan','PJ','Status','Realisasi','Biaya nyata','Tindak lanjut','Batas waktu','Bukti','Aksi'],actRows(rktActs(),'monev')));
   if(page==='report'||page==='doc'){
    const names=reportSections();
    return section(page==='doc'?'Paket Dokumen PBD':'Laporan per bagian','Simpan versi jika ingin mempertahankan salinan yang tidak berubah saat rencana disunting.',`<div class="actions">${page==='report'?`<select id="part" aria-label="Bagian laporan">${opt('all','Semua bagian','all')}${names.map(([k,n])=>opt(k,n,'' )).join('')}</select>`:''}${btn('Cetak / Simpan PDF','print','','primary')}${btn('Word (.docx)','word')}${btn('Excel (.xlsx)','excel')}${btn('Simpan versi','snapshot')}</div><div class="doc-preview">${documentHtml(model(),null)}</div>`)+
@@ -198,11 +206,14 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
  }
  function analysisTable(){
   const r=cur(), priorities=plan().priority; if(!r)return '';
-  const match=(...xs)=>xs.join(' ').toLowerCase().includes(search.toLowerCase());
-  if(tab==='rek')return t(['Indikator','Akar masalah dari sumber','Rekomendasi dari sumber','Aksi'],r.recs.filter(x=>match(x.code,x.root,x.title,x.reason)).sort((a,b)=>Number(b.prior)-Number(a.prior)).map(x=>[E(x.code)+(x.prior?' <br>'+badge('Prioritas sumber'):''),E(x.root),`${E(x.title)}${x.reason?'<br><small>'+E(x.reason)+'</small>':''}`,btn('Jadikan kegiatan','rec',x.id)+(x.mapping?' <small>Padanan tersedia pada berkas</small>':'')]));
-  return t(['Kode / indikator','Capaian','Skor','Pembanding','Perubahan','Aksi'],r.indicators.filter(x=>match(x.code,x.label)&&(tab==='prior'?priorities.some(p=>p.code===x.code):tab==='sub'?x.code.split('.').length>2:x.code.split('.').length===2)).map(x=>{
-   const d=delta(x), p=priorities.find(o=>o.code===x.code);return [E(x.code+' '+x.label),badge(x.rating||'Tidak tersedia',/kurang/i.test(x.rating)?'warn':''),E(x.score==null?'Tidak tersedia':f(x.score)+(x.unit==='%'?'%':'')),E(d.old?.score==null?'—':f(d.old.score)+(d.old.unit==='%'?'%':'')),E(d.d===null?'Tidak dibandingkan':`${d.d>=0?'+':''}${f(d.d)} ${x.unit==='%'?'pp':'poin'}`)+(reason(x)?'<br><small>'+E(reason(x))+'</small>':''),btn(p?'Lepas prioritas':'Jadikan prioritas','prior',x.code,p?'quiet':'')+btn('Jejak data','trace',x.code,'quiet')+(p?btn('Telaah','edit-prior',x.code)+`<br><small>${E(p.note)}</small>`:'')];
-  }));
+  const match=(...xs)=>xs.join(' ').toLowerCase().includes(search.trim().toLowerCase());
+  if(tab==='rek')return t(['Kode','Akar masalah','Program Benahi','Kegiatan Benahi','Aksi'],r.recs.filter(x=>match(x.code,x.root,x.title,x.reason)).sort((a,b)=>Number(b.prior)-Number(a.prior)).map(x=>[E(x.code)+(x.prior?' <br>'+badge('Prioritas Rapor'):''),E(rootLabel(r,x)),E(x.title),E(x.reason||x.title),btn('Jadikan kegiatan','rec',x.id)+(x.mapping?' <small>Padanan ARKAS tersedia</small>':'')]));
+  const selected=tab==='prior'?priorities.map(p=>r.indicators.find(x=>x.code===p.code)).filter(Boolean):r.indicators.filter(x=>tab==='sub'?x.code.split('.').length>2:x.code.split('.').length===2);
+  const heads=['Kode','Indikator','Capaian','Skor '+r.release,r.oldRelease?'Tahun lalu · '+r.oldRelease:'Tahun lalu','Perubahan',...(tab==='prior'?['Akar masalah']:[]),'Aksi'];
+  return '<div class="analysis-data">'+t(heads,selected.filter(x=>match(x.code,x.label,...rootsFor(r,x.code).map(rec=>rec.root))).map(x=>{
+   const d=delta(x), p=priorities.find(o=>o.code===x.code), status=d.d==null?'neutral':d.d===0?'neutral':d.d<0?'warn':'';
+   return [E(x.code),E(x.label),ratingBadge(x.rating),E(score(x.score,x.unit)),E(score(d.old?.score,d.old?.unit)),badge(changeLabel(x,d.d),status),...(tab==='prior'?[rootList(r,rootsFor(r,x.code))]:[]),((x.score!=null||p)?btn(p?'Lepas prioritas':'Jadikan prioritas','prior',x.code,p?'quiet':''):'')+btn('Jejak data','trace',x.code,'quiet')+(p?btn('Telaah','edit-prior',x.code)+`<br><small>${E(p.note)}</small>`:'')];
+  }))+'</div>';
  }
  function modal(title,markup){const d=$('#dialog');$('#dialog-title').textContent=title;$('#dialog-body').innerHTML=markup;if(!d.open)d.showModal();setDraft();}
  function close(){if($('#dialog').open)$('#dialog').close();}
@@ -211,7 +222,7 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
    const id=form?.getAttribute('id');
    if(!['activity-form','log-form'].includes(id)||!db.school)return '';
    const value=form.elements.namedItem('id')?.value;
-   return 'pbd-trial.draft:'+db.school+':'+db.year+':'+id+':'+(actBy(value)?value:'new');
+   return 'pbd-trial.draft:'+db.school+':'+db.year+':'+id+':'+(actBy(value)?value:(form.elements.namedItem('origin')?.value||'new'));
  }
  function draftFields(form){return [...form.elements].filter(x=>x.name&&!['hidden','file','checkbox','submit','button'].includes(x.type));}
  function setDraft(){
@@ -225,8 +236,14 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
   catch{const status=form.querySelector('.draft-status');if(status)status.textContent='Isian sementara gagal disimpan. Coba Simpan atau cadangkan data.';}
  }
  function editActivity(a){
-  modal('Kegiatan Benahi',form('activity-form',
-   `<input type="hidden" name="id" value="${E(a.id)}"><input type="hidden" name="origin" value="${E(a.origin||'')}"><div class="fields">${field('Kode indikator','code',a.code)}${field('Akar masalah / refleksi','root',a.root)}${field('Kegiatan / program','name',a.name,'text','required')}${field('Penanggung jawab','person',a.person)}${field('Tahun mulai','start',a.start,'number','required min="2000" max="2100"')}${field('Tahun akhir','finish',a.finish,'number','required min="2000" max="2100"')}${select('Bulan','month',months,a.month)}${select('Kebutuhan anggaran','fund',['Belum diputuskan','Tanpa biaya','Berbiaya'],a.fund)}${field('Target kegiatan','target',a.target)}${field('Ukuran keberhasilan / cara mengukur','measure',a.measure)}${field('Baseline','baseline',a.baseline)}${a.milestones.map((x,i)=>field('Target '+(db.year+i),'m'+i,x)).join('')}</div>${area('Uraian / langkah pelaksanaan','reason',a.reason)}`));
+  const r=cur(), years=activityYears(a), opts=[...new Set([...(r?.indicators||[]).filter(x=>x.code.split('.').length===2||x.code===a.code).map(x=>x.code),...(a.code?[a.code]:[])])];
+  const period=[...new Set([[0,1,2,3].map(i=>db.year+i),years].flat())].sort((a,b)=>a-b);
+  modal(a.origin?'Ubah Benahi':'Kegiatan Benahi',form('activity-form',
+   `<input type="hidden" name="id" value="${E(a.id)}"><input type="hidden" name="origin" value="${E(a.origin||'')}"><input type="hidden" name="period" value="${period.join(',')}">
+   ${select('Identifikasi masalah','code',[['','Pilih indikator (opsional)'],...opts.map(c=>[c,c+' '+(r?.indicators.find(x=>x.code===c)?.label||'')])],a.code)}
+   ${area('Refleksi / akar masalah (L2)','root',a.root)}${area('Program Benahi','program',a.program||a.name)}${area('Kegiatan Benahi','reason',a.reason||a.name)}${field('Nama singkat kegiatan (untuk RKT)','name',a.name,'text','required')}
+   <div class="fields">${period.map(y=>select('Dilaksanakan '+y,'do'+y,['Ya','Tidak'],years.includes(y)?'Ya':'Tidak')).join('')}</div>
+   <details class="planning-detail"><summary>Jadwal, penanggung jawab, target, dan anggaran</summary><div class="fields">${field('Penanggung jawab','person',a.person)}${select('Bulan','month',[['','Belum dijadwalkan'],...months],a.month)}${select('Kebutuhan anggaran','fund',['Belum diputuskan','Tanpa biaya','Berbiaya'],a.fund)}${field('Target kegiatan','target',a.target)}${field('Ukuran keberhasilan / cara mengukur','measure',a.measure)}${field('Skor awal','baseline',a.baseline)}${a.milestones.map((x,i)=>field('Target '+(db.year+i),'m'+i,x)).join('')}</div></details>`));
  }
  function editBudget(b){
   const acts=plan().activities.filter(a=>a.fund==='Berbiaya'||a.id===b.activity);
@@ -245,7 +262,12 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
   ['Tentang ARKAS • Rumah Pendidikan','Gunakan PBD Mandiri untuk rancangan dan telaah. Pengajuan dan proses keuangan resmi tetap melalui ARKAS.','arkas']
  ];
  function reviewData(){return plan().review||{date:'',committee:'',participants:'',reference:'',leader:'',notes:'',purpose:''};}
- function rktActs(){return plan().activities.filter(a=>a.start<=db.year&&a.finish>=db.year);}
+ function activityYears(a){
+  if(Array.isArray(a.years))return a.years;
+  return Number.isInteger(a.start)&&Number.isInteger(a.finish)&&a.finish>=a.start&&a.finish-a.start<=100?Array.from({length:a.finish-a.start+1},(_,i)=>a.start+i):[];
+ }
+ function activeThisYear(a){return activityYears(a).includes(db.year);}
+ function rktActs(){return plan().activities.filter(activeThisYear);}
  function outstanding(){
   const p=plan(), m=reviewData(), issues=[];
   const put=(t,v)=>issues.push([t,v]);
@@ -260,6 +282,7 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
   if(!rktActs().length)put('Isi kegiatan RKT yang dijadwalkan pada tahun rencana.','rkt');
   for(const a of rktActs()){
    if(!a.person?.trim()||!a.target?.trim()||!a.measure?.trim())put(`${a.name}: isi penanggung jawab, target, dan cara mengukurnya.`,'rkt');
+   if(!a.month)put(`${a.name}: tentukan bulan kegiatan.`,'rkt');
    if(a.fund==='Belum diputuskan')put(`${a.name}: putuskan kebutuhan biaya.`,'rkt');
    if(a.fund==='Berbiaya'&&!p.budget.some(b=>b.activity===a.id))put(`${a.name}: belum ada baris di rancangan RKAS.`,'rkas');
   }
@@ -276,7 +299,7 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
  }
  function staleBudget(b){
   const a=actBy(b.activity);
-  return !!b.activity&&(!a||a.fund!=='Berbiaya'||a.name!==b.sourceName||a.month!==b.sourceMonth||a.start>db.year||a.finish<db.year);
+  return !!b.activity&&(!a||a.fund!=='Berbiaya'||a.name!==b.sourceName||a.month!==b.sourceMonth||!activeThisYear(a));
  }
  function fundRows(){
   const p=plan(), entries=Object.entries(p.fundCaps||{}), caps=new Map(entries), keys=new Set([...entries.map(([k])=>k),...p.budget.map(b=>b.source?.trim()||'Belum ditetapkan')]);
@@ -299,14 +322,14 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
   const r=cur(), x=r?.indicators.find(i=>i.code===code);
   if(!x)return;
   const d=delta(x), notes=[];
-  if(!d.old)notes.push('Berkas pembanding yang sesuai belum ditemukan.');
+  if(!d.old)notes.push('Skor pembanding tidak ditemukan pada Rapor.');
   if(x.score===null||d.old?.score===null)notes.push('Minimal satu skor tidak tersedia atau tidak dapat dibaca.');
   if(x.change&&!/^(naik|turun|tetap|tidak berubah)/i.test(x.change))notes.push('Sumber tidak menyatakan perubahan yang bisa dihitung.');
   if(d.old&&(x.label.toLowerCase()!==d.old.label.toLowerCase()||x.unit!==d.old.unit))notes.push('Nama indikator atau satuan berbeda antarberkas.');
   if(prev()&&r.oldRelease!==prev().release)notes.push('Edisi Rapor pembanding berbeda dari edisi pembanding pada lembar sumber.');
   if(d.old&&x.oldScore!==null&&d.old.score!==null&&Math.abs(x.oldScore-d.old.score)>.015)notes.push('Skor historis pada kedua berkas berbeda.');
   modal('Jejak indikator '+x.code,`<p><strong>${E(x.label)}</strong></p>${t(['Keterangan','Sumber'],[
-   ['Berkas',E(r.filename)],['Posisi pada Excel',E('LAPORAN RAPOR · baris '+x.line)],['Tahun sesuai judul skor',E(r.release)],['Sumber data per indikator',E(x.source||'Tidak dicantumkan pada baris')],['Keterangan perubahan dari Excel',E(x.change||'Tidak dicantumkan')],['Kesimpulan aplikasi',E(d.d!==null?`${d.d>=0?'+':''}${f(d.d)} ${x.unit==='%'?'poin persentase':'poin'}`:(notes.join(' ')||'Kesetaraan sumber atau tahun data belum dapat dikonfirmasi.'))]
+   ['Berkas',E(r.filename)],['Posisi pada Excel',E('LAPORAN RAPOR · baris '+x.line)],['Tahun sesuai judul skor',E(r.release)],['Sumber data per indikator',E(x.source||'Tidak dicantumkan pada baris')],['Keterangan perubahan dari Excel',E(x.change||'Tidak dicantumkan')],['Skor tahun lalu',E(score(d.old?.score,d.old?.unit))],['Kesimpulan aplikasi',E(d.d!==null?`${d.d>=0?'+':''}${f(d.d)} ${x.unit==='%'?'poin persentase':'poin'}`:(notes.join(' ')||'Kesetaraan sumber atau tahun data belum dapat dikonfirmasi.'))]
   ])}`);
  }
  function priorityForm(id,old=null){
@@ -335,13 +358,13 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
  function model(){
   const s=sch(), p=plan();
   const out={name:s.name,npsn:db.school,year:db.year,release:cur()?.release??'Belum tersedia',data:cur()?.data??'Belum dikonfirmasi',address:s.address,principal:s.principal,chair:s.chair,vision:s.vision,mission:s.mission,blocks:{}};
-  out.blocks.analysis=[['Kode','Indikator','Capaian','Skor','Pembanding','Perubahan','Prioritas / alasan'],...(cur()?.indicators||[]).map(r=>{const d=delta(r), pr=p.priority.find(x=>x.code===r.code);return [r.code,r.label,r.rating||'Tidak tersedia',r.score==null?'Tidak tersedia':f(r.score)+(r.unit==='%'?'%':''),d.old?.score==null?'—':f(d.old.score),d.d===null?'Tidak dibandingkan':f(d.d),pr?.note||''];})];
-  out.blocks.benahi=[['Indikator','Akar masalah','Kegiatan','Langkah','Periode'],...p.activities.map(a=>[a.code,a.root,a.name,a.reason,`${a.start}–${a.finish}`])];
-  out.blocks.rkjm=[['Indikator','Program','Awal',...[0,1,2,3].map(i=>String(db.year+i))],...p.activities.map(a=>[a.code,a.name,a.baseline,...a.milestones])];
-  out.blocks.rkt=[['Indikator','Kegiatan','Penanggung jawab','Target','Ukuran keberhasilan','Bulan','Kebutuhan biaya'],...p.activities.filter(a=>a.start<=db.year&&a.finish>=db.year).map(a=>[a.code,a.name,a.person,a.target,a.measure||'',a.month,a.fund])];
+  out.blocks.analysis=[['Kode','Indikator','Capaian','Skor '+out.release,'Tahun lalu','Perubahan','Akar masalah prioritas / alasan'],...(cur()?.indicators||[]).map(r=>{const d=delta(r), pr=p.priority.find(x=>x.code===r.code);return [r.code,r.label,r.rating||'Tidak tersedia',r.score==null?'Tidak tersedia':f(r.score)+(r.unit==='%'?'%':''),score(d.old?.score,d.old?.unit),changeLabel(r,d.d),pr?[pr.note,...rootsFor(cur(),r.code).map(rec=>rootLabel(cur(),rec))].join(' • '):''];})];
+  out.blocks.benahi=[['Indikator','Akar masalah','Program Benahi','Kegiatan Benahi','Tahun'],...p.activities.map(a=>[a.code,a.root,a.program||a.name,a.reason||a.name,activityYears(a).join(', ')||'Belum dijadwalkan'])];
+  out.blocks.rkjm=[['Indikator','Program','Awal',...[0,1,2,3].map(i=>String(db.year+i))],...p.activities.map(a=>[a.code,a.program||a.name,a.baseline,...[0,1,2,3].map(i=>activityYears(a).includes(db.year+i)?(a.milestones[i]||'Direncanakan'):'—')])];
+  out.blocks.rkt=[['Indikator','Kegiatan','Penanggung jawab','Target','Ukuran keberhasilan','Bulan','Kebutuhan biaya'],...rktActs().map(a=>[a.code,a.name,a.person,a.target,a.measure||'',a.month,a.fund])];
   out.blocks.rkas=[['Kegiatan','Uraian','Bulan','Volume','Satuan','Harga satuan','Total','Sumber dana','Kode'],...p.budget.map(b=>[actBy(b.activity)?.name||b.sourceName,b.description,b.month,b.qty,b.unit,b.price??'Belum diisi',total(b)??'Belum dihitung',b.source,b.code])];
-  out.blocks.monthly=[['Bulan','Jumlah kegiatan RKT','Jumlah belanja','Total terhitung (Rp)','Belum dihitung'],...months.map(m=>{const b=p.budget.filter(x=>x.month===m);return [m,p.activities.filter(a=>a.month===m&&a.start<=db.year&&a.finish>=db.year).length,b.length,b.reduce((s,x)=>s+(total(x)??0),0),b.filter(x=>total(x)===null).length];})];
-  out.blocks.monev=[['Kegiatan','PJ','Status','Tanggal','Realisasi','Realisasi Rp','Refleksi','Tindak lanjut','Batas','Bukti'],...p.activities.map(a=>[a.name,a.person,a.status,a.date,a.actual,a.spent??'Belum dicatat',a.evaluation,a.follow,a.deadline,a.evidence.map(x=>x.name).join('; ')])];
+  out.blocks.monthly=[['Bulan','Jumlah kegiatan RKT','Jumlah belanja','Total terhitung (Rp)','Belum dihitung'],...[...months,''].map(m=>{const b=p.budget.filter(x=>x.month===m);return [m||'Belum dijadwalkan',p.activities.filter(a=>a.month===m&&activeThisYear(a)).length,b.length,b.reduce((s,x)=>s+(total(x)??0),0),b.filter(x=>total(x)===null).length];})];
+  out.blocks.monev=[['Kegiatan','PJ','Status','Tanggal','Realisasi','Realisasi Rp','Refleksi','Tindak lanjut','Batas','Bukti'],...rktActs().map(a=>[a.name,a.person,a.status,a.date,a.actual,a.spent??'Belum dicatat',a.evaluation,a.follow,a.deadline,a.evidence.map(x=>x.name).join('; ')])];
   const rev=reviewData();
   out.stage='Draf kerja';out.dataEdition=cur()?.release??'—';out.publication=cur()?.publication??'Belum dikonfirmasi';out.purpose=rev.purpose;
   out.blocks.review=[['Butir','Isi'],...p.priority.map(x=>['Prioritas '+x.code,[x.note,x.reflection,x.evidence,x.reviewed].filter(Boolean).join('\n')]),['Tanggal rapat',rev.date],['Perwakilan komite',rev.committee],['Peserta',rev.participants],['Kepala sekolah',rev.leader],['Rujukan dokumen',rev.reference],['Keputusan',rev.notes]];
@@ -411,8 +434,8 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
     const root=safeTxt(row[5])||safeTxt(row[4]), title=safeTxt(row[6]), reason=safeTxt(row[7]);
     if(!lastCode||!title||!root)continue;
     const k=[lastCode,root,title].join('|'), prior=/prioritas/i.test(n);
-    if(recs.has(k)){if(prior)recs.get(k).prior=true;continue;}
-    recs.set(k,{id:`${release}-${recs.size+1}`,code:lastCode,root,title,reason,prior,mapping:safeTxt(row[9]),line:i+1,sheet:n});
+    if(recs.has(k)){if(prior)Object.assign(recs.get(k),{prior,priorityLine:i+1});continue;}
+    recs.set(k,{id:`${release}-${recs.size+1}`,code:lastCode,root,title,reason,prior,priorityLine:prior?i+1:null,rating:safeTxt(row[2]).split(' (')[0],score:asNumber(row[3]),unit:safeTxt(row[3]).includes('%')?'%':'skor',mapping:safeTxt(row[9]),line:i+1,sheet:n});
    }
   }
   const updated=a.slice(0,7).flat().map(safeTxt).find(t=>/laporan diperbarui/i.test(t))?.replace(/laporan diperbarui\s*/i,'')||'';
@@ -425,10 +448,41 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
     <div class="fields">${!item.name?field('Nama sekolah (tidak tercantum di Excel)','schoolname'+i,'','text','required maxlength="160"'): ''}${field('NPSN sumber ('+item.identity+')','n'+i,item.npsn,'text','required maxlength="8" pattern="[0-9]{8}"'+(item.npsn?' readonly':''))}${field('Tahun AN literasi dari sumber','y'+i,item.data,'number','min="2000" max="2100"'+(item.data?' readonly':''))}${field('Tahun terbit (opsional, hanya jika diketahui)','pub'+i,item.publication,'number','min="2000" max="2100"')}</div>
     ${sch()&&item.name&&!sameName(sch().name,item.name)?`<label class="inline"><input name="nameok${i}" type="checkbox"> Sudah cek: selisih penulisan nama, satu sekolah yang sama.</label>`:''}
     ${sch()?.rapors[item.release]?`<label class="inline"><input name="replace${i}" type="checkbox"> Ganti Rapor ${item.release} yang sudah ada (rencana tidak ditimpa)</label>`:''}
-    </div>`).join(''),'Simpan Rapor');
+    <h3>Pratinjau prioritas · Rapor ${item.release}</h3>${priorPreview(item)}</div>`).join(''),'Simpan Rapor');
  }
  function sameName(a,b){return a.toLowerCase().replace(/\bsd\s*n\b/g,'sdn').replace(/[^a-z0-9]/g,'');}
- function fromRec(r){const a=newActivity(r.code,r.root,r.title,r.reason);a.origin=r.id;a.mapping=r.mapping;a.baseline=f(cur()?.indicators.find(i=>i.code===r.code)?.score);return a;}
+ function recKey(r){return [r.code,r.root,r.title].join('|');}
+ function fromRec(r,rapor=cur()){
+  const name=(r.reason||r.title).replace(/^\s*1[.)]\s*/,'').split(/\n|(?<=\.)\s/)[0].trim().slice(0,160)||r.title;
+  const a=newActivity(r.code,rootLabel(rapor,r),name,r.reason||r.title);
+  const x=rapor.indicators.find(i=>i.code===r.code);
+  a.autoDraft=true;a.origin=r.id;a.originKey=recKey(r);a.program=r.title;a.mapping=r.mapping;a.baseline=x?.score==null?'':score(x.score,x.unit);a.month='';a.years=[db.year];
+  return a;
+ }
+ function addActivities(p,r,recs){
+  const adds=recs.filter(x=>!p.activities.some(a=>a.origin===x.id||a.originKey===recKey(x))&&!(p.skippedActivities||[]).includes(recKey(x)));
+  p.activities.push(...adds.map(x=>fromRec(x,r)));return adds.length;
+ }
+ function seedPlan(p,r){
+  if(!r)return;
+  const canAdvance=Boolean(p.seededFromRapor&&r.release>p.seededFromRapor&&p.edition===p.seededFromRapor&&!p.manualEdition&&
+    p.priority.length&&p.priority.every(x=>x.auto)&&p.activities.every(a=>a.autoDraft&&a.status===states[0]&&!a.date&&!a.evaluation&&!a.follow&&!a.actual&&a.spent==null&&!a.evidence.length&&!a.checks.length)&&
+    !p.skippedActivities?.length&&!p.removedPriority&&!p.budget.length&&!p.snapshots.length&&!p.review&&p.pagu==null);
+  if(!canAdvance&&(p.seededFromRapor||p.edition||p.priority.length||p.activities.length))return;
+  const groups=priorityRows(r);
+  if(!groups.length)return;
+  if(canAdvance){p.priority=[];p.activities=[];}
+  p.edition=r.release;p.seededFromRapor=r.release;
+  for(const [code,recs] of groups){
+   p.priority.push({code,note:'Usulan dari rekomendasi prioritas Rapor '+r.release,reflection:[...new Set(recs.map(x=>rootLabel(r,x)))].join(' • '),evidence:'Rapor Pendidikan '+r.release+' · Rekomendasi Prioritas',reviewed:'',release:r.release,auto:true});
+   addActivities(p,r,recs);
+  }
+ }
+ function ensureBudget(p,a,manual=false){
+  if(a.fund!=='Berbiaya'||!activeThisYear(a)||p.budget.some(b=>b.activity===a.id)||(!manual&&(p.skippedBudget||[]).includes(a.id)))return false;
+  p.budget.push({id:uid(),activity:a.id,sourceName:a.name,sourceMonth:a.month,description:a.name,month:a.month,qty:null,unit:'',price:null,source:'',code:''});
+  return true;
+ }
  function xml(x){return E(String(x??'').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,''));}
  function word(d,part,target){
   const enc=new TextEncoder();
@@ -490,40 +544,35 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
   if(a==='prior'){
    if(plan().priority.some(x=>x.code===id)){
     if(!confirm('Lepas prioritas ini? Kegiatan yang sudah dibuat tidak ikut dihapus.'))return;
-    return tx(()=>pwrite().priority=pwrite().priority.filter(x=>x.code!==id),'Prioritas dilepas. Kegiatan yang sudah dibuat tetap ada.');
+    return tx(()=>{const p=pwrite();p.removedPriority=true;p.priority=p.priority.filter(x=>x.code!==id);},'Prioritas dilepas. Kegiatan yang sudah dibuat tetap ada.');
    }
    return priorityForm(id);
   }
-  if(a==='rec'){const r=cur().recs.find(x=>x.id===id); if(!r)return; const old=plan().activities.find(x=>x.origin===r.id);return editActivity(old||fromRec(r));}
+  if(a==='rec'){const r=cur().recs.find(x=>x.id===id); if(!r)return; const old=plan().activities.find(x=>x.origin===r.id||x.originKey===recKey(r));return editActivity(old||fromRec(r));}
   if(a==='edit')return editActivity(id?actBy(id):newActivity());
   if(a==='log')return editLog(actBy(id));
   if(a==='delete-act'){
    if(!confirm('Hapus kegiatan dan catatan pelaksanaannya? Baris belanja terkait tetap ada untuk ditinjau.'))return;
-   return tx(()=>pwrite().activities=pwrite().activities.filter(x=>x.id!==id));
+   return tx(()=>{const p=pwrite(), item=actBy(id);if(item?.originKey)(p.skippedActivities??=[]).push(item.originKey);p.activities=p.activities.filter(x=>x.id!==id);});
   }
   if(a==='from-prior'){
    if(!cur()||!plan().priority.length) return toast('Pilih prioritas sekolah di Hasil Analisis terlebih dahulu.',true);
-   const codes=plan().priority.map(o=>o.code), rows=cur().recs.filter(x=>codes.includes(x.code));
-   const pick=codes.flatMap(c=>{const own=rows.filter(x=>x.code===c), official=own.filter(x=>x.prior);return official.length?official:own.slice(0,2);});
-   const adds=pick.filter(x=>!plan().activities.some(a=>a.origin===x.id));
-   if(!adds.length)return toast('Tidak ada rekomendasi baru untuk ditarik. Gunakan Tambah kegiatan bila perlu.');
-   return tx(()=>pwrite().activities.push(...adds.map(fromRec)),`${adds.length} draf Benahi dibuat. Tinjau kegiatan, penanggung jawab, target, dan biaya.`);
+   const r=cur(), pick=plan().priority.flatMap(o=>rootsFor(r,o.code));
+   return tx(()=>addActivities(pwrite(),r,pick),'Rekomendasi baru ditambahkan tanpa mengubah draf yang sudah ada.');
   }
   if(a==='from-rkt'){
-   const p=plan(), add=p.activities.filter(x=>x.fund==='Berbiaya'&&x.start<=db.year&&x.finish>=db.year&&!p.budget.some(b=>b.activity===x.id));
-   if(!add.length)return toast('Tidak ada kegiatan berbiaya baru dari RKT.');
-   return tx(()=>pwrite().budget.push(...add.map(x=>({id:uid(),activity:x.id,sourceName:x.name,sourceMonth:x.month,description:'',month:x.month,qty:null,unit:'',price:null,source:'',code:''}))),`${add.length} draf belanja ditarik. Isi volume, harga, dan sumber dana.`);
+   return tx(()=>{const p=pwrite();rktActs().forEach(a=>ensureBudget(p,a,true));},'Draf belanja diperbarui. Isi volume, harga, dan sumber dana.');
   }
   if(a==='budget')return editBudget(id?plan().budget.find(x=>x.id===id):{id:uid(),activity:'',description:'',month:months[0],qty:null,unit:'',price:null,source:'',code:''});
-  if(a==='delete-budget'){if(confirm('Hapus baris belanja ini?'))return tx(()=>pwrite().budget=pwrite().budget.filter(x=>x.id!==id));return;}
+  if(a==='delete-budget'){if(confirm('Hapus baris belanja ini?'))return tx(()=>{const p=pwrite(), b=p.budget.find(x=>x.id===id);p.budget=p.budget.filter(x=>x.id!==id);if(b?.activity)(p.skippedBudget??=[]).push(b.activity);});return;}
   if(a==='pagu')return modal('Pagu anggaran',form('pagu-form',field('Pagu (Rp)','pagu',plan().pagu,'number','min="0" step="1"')));
   if(a==='backup')return runVisual('Menyiapkan cadangan','Mengemas data sekolah dan lampiran…',async()=>download('Cadangan-PBD-'+reportNav()+'.json',JSON.stringify(db),'application/json'));
   if(a==='restore')return modal('Pulihkan cadangan',`<p>Pemulihan akan mengganti isi PBD Mandiri di browser ini. Unduh cadangan kondisi sekarang jika masih diperlukan.</p>`+form('restore-form','<label>Cadangan JSON<input type="file" name="file" accept=".json" required></label><label class="inline"><input name="okay" type="checkbox" required> Ganti data lokal dengan isi berkas ini</label>','Pulihkan'));
   if(a==='snapshot')return tx(()=>pwrite().snapshots.unshift({id:uid(),date:new Date().toISOString(),doc:model()}),'Versi dokumen disimpan. Revisi berikutnya tidak mengubah versi ini.');
   if(['print','word','excel'].includes(a)){
-   const doc=id?plan().snapshots.find(x=>x.id===id)?.doc:model(), v=id?'all':$('#part')?.value||'all', part=v==='all'?null:v;
+   const analysisOnly=id==='current-analysis', archive=id&&!analysisOnly, doc=archive?plan().snapshots.find(x=>x.id===id)?.doc:model(), v=analysisOnly?'analysis':archive?'all':$('#part')?.value||'all', part=v==='all'?null:v;
    if(!doc)return;
-   const target='PBD-'+doc.npsn+'-'+doc.year+(part?'-'+part:'')+(id?'-arsip':'');
+   const target='PBD-'+doc.npsn+'-'+doc.year+(part?'-'+part:'')+(archive?'-arsip':'');
    const titles={word:'Menyusun dokumen Word',excel:'Menyusun lembar Excel',print:'Menyiapkan halaman cetak'};
    return runVisual(titles[a],'Menata bagian laporan…',async()=>{
     if(a==='word')return word(doc,part,target);
@@ -576,21 +625,27 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
       for(const [k,v] of Object.entries(r.profile||{}))if(v&&!sch()[k])sch()[k]=v;
      }
      selectedReport='';
+     seedPlan(pwrite(),rp()[0]);
     },'Rapor siap. Data hanya tersimpan di tab ini.');
-    if(ok){pending=null;nav('analysis');toast('Rapor siap dianalisis. Identitas sekolah sudah diisi dari berkas.');}
+    if(ok){pending=null;nav('analysis');toast('Rapor siap. Pratinjau dan draf rencana tersedia sesuai rekomendasi sumber.');}
    }
    if(id==='prior-form'){
     if(!d.note.trim())throw Error('Tulis alasan pemilihan prioritas.');
     ok=tx(()=>{
     const p=pwrite(), old=p.priority.find(o=>o.code===d.code), item={code:d.code,note:d.note.trim(),reflection:d.reflection?.trim()||'',evidence:d.evidence?.trim()||'',reviewed:d.reviewed||'',release:old&&!d.reconfirm?old.release:cur()?.release??old?.release};
-    if(old)Object.assign(old,item);else p.priority.push(item);
+    if(old)Object.assign(old,item,{auto:false});else p.priority.push(item);
+    if(cur())addActivities(p,cur(),rootsFor(cur(),d.code));
    });
    }
    if(id==='activity-form'){
-    if(!d.name.trim()||Number(d.start)>Number(d.finish))throw Error('Periksa nama kegiatan dan periode pelaksanaan.');
+    if(!d.name.trim())throw Error('Periksa nama kegiatan.');
+    const years=String(d.period).split(',').map(Number).filter(y=>Number.isInteger(y)&&y>=2000&&y<=2100&&d['do'+y]==='Ya');
     ok=tx(()=>{
-     const p=pwrite(), old=p.activities.find(x=>x.id===d.id), source=cur()?.recs.find(r=>r.id===d.origin), a=old||newActivity(), {m0,m1,m2,m3,...rest}=d;
-     Object.assign(a,rest,{start:Number(d.start),finish:Number(d.finish),milestones:[m0,m1,m2,m3],mapping:old?.mapping||source?.mapping||''});if(!old)p.activities.push(a);
+     const p=pwrite(), old=p.activities.find(x=>x.id===d.id), source=cur()?.recs.find(r=>r.id===d.origin), a=old||newActivity();
+     a.autoDraft=false;
+     Object.assign(a,Object.fromEntries(['code','root','name','program','reason','person','month','fund','target','measure','baseline','origin'].map(k=>[k,d[k]])),{id:d.id,years,start:years[0]??null,finish:years.at(-1)??null,milestones:[d.m0,d.m1,d.m2,d.m3],mapping:old?.mapping||source?.mapping||'',originKey:old?.originKey||(source?recKey(source):'')});
+     if(!old)p.activities.push(a);
+     ensureBudget(p,a);
     });
    }
    if(id==='budget-form'){
@@ -631,8 +686,8 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
  async function change(ev){
   const x=ev.target;
   if(x.id==='school-picker'){tx(()=>{db.school=x.value;selectedReport='';pending=null;},'');return;}
-  if(x.id==='year-picker'){if(!x.checkValidity()||!x.value){paint();return toast('Tahun rencana harus di antara 2000 dan 2100.',true);}return tx(()=>{db.year=Number(x.value);selectedReport='';},'');}
-  if(x.id==='rapor-picker'){const e=x.value;return tx(()=>{pwrite().edition=Number(e);selectedReport='';},'Edisi Rapor aktif disimpan untuk tahun rencana ini.');}
+  if(x.id==='year-picker'){if(!x.checkValidity()||!x.value){paint();return toast('Tahun rencana harus di antara 2000 dan 2100.',true);}return tx(()=>{db.year=Number(x.value);selectedReport='';if(sch()&&cur())seedPlan(pwrite(),cur());},'');}
+  if(x.id==='rapor-picker'){const e=x.value;return tx(()=>{const p=pwrite();p.edition=Number(e);p.manualEdition=true;selectedReport='';},'Edisi Rapor aktif disimpan untuk tahun rencana ini.');}
   if(x.form&&x.closest('#dialog')&&x.type!=='file')captureDraft(x.form);
   if(x.id==='xlsx'){
     const files=[...x.files];if(!files.length||busy)return;pending=null;renderImport([]);
@@ -652,6 +707,9 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
  }
  async function boot(){
   try{const saved=draftStore.getItem(key);if(saved)db=validate(JSON.parse(saved));}catch{volatile=true;}
+  if(sch()&&cur()&&(!plan().seededFromRapor&&!plan().edition&&!plan().priority.length&&!plan().activities.length)&&priorityRows(cur()).length){
+   const old=clone(db);try{seedPlan(pwrite(),cur());draftStore.setItem(key,JSON.stringify(db));}catch{db=old;volatile=true;}
+  }
   $('.layout').hidden=false;
   document.addEventListener('click',action);
   document.addEventListener('submit',submit);

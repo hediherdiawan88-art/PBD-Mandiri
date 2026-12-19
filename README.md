@@ -3,8 +3,9 @@
 [Gunakan aplikasi](https://pbd-mandiri.vercel.app/), tanpa membuat akun.
 
 1. Pilih **Unggah Rapor**. Pilih satu atau beberapa Excel Rapor Pendidikan asli untuk **NPSN yang sama**, misalnya edisi 2025 dan 2026.
-2. Periksa nama sekolah, NPSN, serta edisi yang terbaca. Klik **Simpan Rapor**, lalu tinjau analisis. Perubahan hanya ditampilkan jika indikatornya bisa dibandingkan.
-3. Gunakan data untuk Benahi, rencana, anggaran dan evaluasi. Dari **Laporan**, unduh Word atau Excel, atau pilih **Cetak / Simpan PDF**.
+2. Periksa nama sekolah, NPSN, edisi, serta tabel prioritas, skor, dan akar masalah. Klik **Simpan Rapor**, lalu tinjau analisis. Perubahan hanya ditampilkan jika indikatornya bisa dibandingkan.
+3. Tinjau usulan prioritas dan draf **Benahi** yang dibuat dari Rapor. Program, kegiatan, dan tahun pelaksanaan dapat disunting. Draf tampil di **RKJM**, **RKT**, dan **Monitoring & Evaluasi** sesuai tahun pelaksanaan.
+4. Tandai kegiatan **Berbiaya** untuk membuat baris draf **RKAS**. Sekolah menetapkan jadwal, penanggung jawab, target, volume, harga, dan sumber dana. Dari **Laporan**, unduh Word atau Excel, atau pilih **Cetak / Simpan PDF**.
 
 Rapor dan isian diproses di browser. Cadangkan data sebelum menutup tab atau memilih **Mulai baru**. Tidak ada data sekolah atau kunci pengaturan dalam repositori ini.
 
