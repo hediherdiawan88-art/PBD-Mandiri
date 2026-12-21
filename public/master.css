@@ -66,7 +66,7 @@ dialog{width:min(760px,calc(100% - 24px));max-height:88dvh;color:inherit;border:
 
 
 
-@page{size:A4;margin:13mm}
+
 @media print{body{background:white;color:black}.layout,dialog{display:none!important}#print{display:block;font:11pt Georgia,serif}#print .cover{background:white;min-height:220mm;break-after:page;padding-top:55mm;border:1px solid black}#print .cover-mark{border:1px solid black;color:black;background:white}#print table{min-width:0;font-size:8pt}#print .tablewrap{overflow:visible;border:0}#print td,#print th{border:1px solid #aaa;padding:4px}#print thead{display:table-header-group}#print tr{break-inside:avoid}#print .report-block h2{break-after:avoid}}
 
 .doc-preview table,#print table{table-layout:fixed}.doc-preview td,#print td{word-break:normal;overflow-wrap:anywhere}@media(max-width:660px){.doc-preview table{min-width:600px}}@media print{#splash,#busy,#topline,#notice{display:none!important}}
@@ -108,3 +108,16 @@ dialog{width:min(760px,calc(100% - 24px));max-height:88dvh;color:inherit;border:
 .root-list li+li{margin-top:.32rem}
 .import-item h3{margin:14px 0 7px}
 .planning-detail{padding:10px 0}.planning-detail summary{cursor:pointer;font-weight:650;margin-bottom:12px}
+
+/* A4: sisakan ruang yang konsisten saat laporan dicetak atau disimpan sebagai PDF. */
+@media print{
+  @page{size:A4 portrait;margin:20mm 18mm 20mm 24mm}
+  html,body{width:auto;height:auto;margin:0;padding:0;background:#fff}
+  #print{box-sizing:border-box;width:auto;max-width:100%;margin:0;padding:0;color:#000;background:#fff}
+  #print .cover{min-height:220mm;margin:0;break-after:page}
+  #print .tablewrap{width:100%;max-width:100%;overflow:visible;border-radius:0}
+  #print table{width:100%;min-width:0;max-width:100%;table-layout:fixed}
+  #print :is(th,td){white-space:normal;word-break:normal;overflow-wrap:anywhere}
+  #print h2,#print h3{break-after:avoid-page}
+}
+
