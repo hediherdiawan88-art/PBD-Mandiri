@@ -30,3 +30,14 @@ Branch `feature/pbd-alur-dokumen-2027` memperluas ruang kerja PBD Mandiri tanpa 
 
 Uji logika lokal: `node tests/workspace-smoke.cjs` (dataset sintetis, tanpa ketergantungan eksternal).
 Uji integrasi impor XLSX asli, render browser, cetak PDF fisik dan tampilan HP masih harus dilakukan pada preview branch.
+
+## Smart RKAS Planner & Smart Document Generator
+
+- **RKAS / ARKAS → Generator kegiatan**: usulan dari RKT, bank kegiatan SD, dan prioritas Rapor. Pilih serta tinjau usulan sebelum menerapkan; kegiatan tanpa biaya hanya masuk RKT.
+- **Impor / tempel daftar**: XLSX/CSV dengan header Kegiatan (contoh Excel tersedia) atau satu nama per baris. Pemetaan berbasis kata kunci, serta kode dan harga dari isian pengguna; tidak ada katalog kode atau harga resmi yang dikarang.
+- **Atur pagu dan aturan BOS**: pagu khusus BOS Reguler, status sekolah, parameter persentase yang dapat ditinjau per tahun. Acuan awal Permendikdasmen 8/2026, Pasal 42–43, bukan otomatis aturan tahun 2027. Maksimum pemeliharaan bukan kewajiban belanja. Alokasi indikatif bukan harga satuan, wajib dirinci dan tidak dihitung ganda.
+- Usulan tidak menimpa data lama; baris belanja dapat dikunci. Semua pemetaan dan estimasi harus ditelaah sebelum penetapan.
+- **Sekolah → Smart Document Generator**: draf kata pengantar, pendahuluan, visi, misi, tujuan disusun lokal dari Rapor dan rencana aktif. Kolom kosong tetap bertanda BELUM DIISI — DRAF REKOMENDASI pada pratinjau/PDF/Word/Excel; gunakan draf lalu simpan untuk menetapkan isian sekolah. Pembuka Islami formal atau religius umum dapat dipilih.
+- Tidak menggunakan API AI berbayar dan tidak mengirim data Rapor keluar browser.
+
+Uji tambahan: `node tests/smart-planner.cjs`.

@@ -179,3 +179,9 @@ dialog{border-radius:15px;width:min(690px,calc(100% - 24px))}
  @page{@bottom-center{content:counter(page);font:9pt Georgia;color:#555}}
  @page pbdwide{@bottom-center{content:counter(page);font:9pt Georgia;color:#555}}
 }
+
+/* Smart RKAS and document drafts — retain the teal workspace. */
+.smart-audit{padding:12px;background:#f1f8f7;border:1px solid #d5e8e4;border-radius:10px;margin-top:12px}.smart-audit p{font-size:.82rem;margin:8px 0;line-height:1.5}
+.smart-candidate{margin:0 0 14px;padding:13px;border:1px solid #d4e7e3;background:#f8fcfb;border-radius:10px}.smart-candidate p{font-size:.79rem;color:var(--muted);margin:5px 0}.smart-check{font-weight:700;color:#0d5653}.smart-candidate details{margin-top:7px}
+.narrative-field{border-bottom:1px solid #e0ece9;margin:10px 0 15px;padding-bottom:10px}.narrative-field textarea{min-height:112px}.narrative-field details{background:#f6fbfa;padding:10px;border-radius:8px}.narrative-field summary{font-weight:650;color:#956422;cursor:pointer}.narrative-text{white-space:pre-wrap;line-height:1.6;overflow-wrap:anywhere}.paper .narrative-text{text-align:justify;line-height:1.6;margin:0 0 12px}.paper-draft{font-family:system-ui,sans-serif;font-size:10px;font-weight:700;text-align:left;color:#86621e;letter-spacing:.02em;border-left:3px solid #d4a64c;padding:4px 7px;background:#fff7e7;margin:6px 0 10px}
+@media print{#print .paper-draft{color:#222;border-color:#777;background:#fff;break-after:avoid}#print .paper .narrative-text{orphans:3;widows:3}}
