@@ -121,3 +121,61 @@ dialog{width:min(760px,calc(100% - 24px));max-height:88dvh;color:inherit;border:
   #print h2,#print h3{break-after:avoid-page}
 }
 
+
+
+/* Compact PBD workspace — a distinct teal planning identity. */
+body{background:#f0f5f5}
+.layout{grid-template-columns:218px minmax(0,1fr)}
+aside{padding:18px 12px;background:linear-gradient(160deg,#102c38,#164c52)}
+.brand{margin:0 5px 18px;font-size:1rem}.brand .mk{width:38px;height:38px}
+.ng{margin:13px 9px 4px;font-size:.68rem;text-transform:uppercase;letter-spacing:.07em}
+#nav button{min-height:36px;padding:7px 9px;font-size:.85rem;gap:10px;border-radius:8px}
+#nav button[aria-current]{background:#24766f;box-shadow:inset 3px 0 0 #b9fff0}
+main{align-self:start;margin:0 auto;padding:20px clamp(14px,2.5vw,32px) 54px}
+#bar{top:0;min-height:44px;border:1px solid #dce9e7;background:#fff;margin-bottom:18px;box-shadow:none;border-radius:10px}
+.scope{width:auto;min-width:0}.scope select{min-width:90px;max-width:190px}
+#page-title{font-size:1.65rem;letter-spacing:-.03em}#tag{font-size:.83rem;margin-bottom:16px}
+.panel,.profile-card{background:#fff;border:1px solid #dce7e6;border-radius:12px;box-shadow:0 2px 7px #12303a08;padding:17px;margin:0 0 13px}
+.panel header h2,.profile-card h2{font-size:1rem;margin-bottom:7px}
+.panel header p{font-size:.82rem;margin-bottom:10px}
+.profile-card label{font-size:.79rem}.profile-card textarea{white-space:pre-wrap}
+.school-logo{display:flex;align-items:center;gap:18px}.school-logo img{width:88px;height:88px;object-fit:contain}.school-logo .cover-mark{margin:0;width:88px;height:88px}.school-logo>div:last-child{flex:1}
+input,select,textarea,button{font-size:.85rem;border-radius:8px;min-height:34px;padding:7px 10px}
+td,th{padding:9px 8px;font-size:.79rem;line-height:1.5}th{background:#e9f1f0;color:#204d50}
+td button{padding:4px 8px;min-height:27px;font-size:.73rem}
+.dialog-head{position:sticky;top:-22px;background:white;z-index:3;padding:8px 0}
+dialog{border-radius:15px;width:min(690px,calc(100% - 24px))}
+.page-exports{justify-content:flex-end;margin-bottom:10px}
+.upload-zone{border:2px dashed #9bc9c5;border-radius:10px;padding:29px 15px;text-align:center;background:#f6fbfa}.upload-zone input{max-width:420px}
+.dash-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(270px,1fr);gap:14px;align-items:start}
+.priority-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.priority-card{background:#e4f4f2;border:1px solid #cce6e2;padding:11px;border-radius:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}
+.priority-card:nth-child(2){background:#f6efdf;border-color:#eadcc0}.priority-card:nth-child(3){background:#e9eefb;border-color:#d7e1f6}
+.priority-card small{font-size:.75rem;line-height:1.4}.priority-card strong{font-size:1.45rem;letter-spacing:-.03em}
+.distribution{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px;margin:12px 0;font-size:.84rem}
+.distribution>div{grid-column:1/-1;height:7px;border-radius:10px;background:#e5efed;overflow:hidden}.distribution i{height:100%;display:block;background:#128b83;border-radius:10px}.distribution:nth-of-type(2) i{background:#d4a64c}.distribution:nth-of-type(3) i{background:#d26464}
+.score-scroll{overflow:auto}.score-chart{display:flex;align-items:stretch;gap:6px;height:185px;min-width:480px;padding:8px 0}.score-col{display:flex;flex:1;min-width:22px;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px}.score-track{position:relative;flex:1;width:100%;max-width:27px;background:#f0f5f4;border-radius:5px;display:block}.score-track i{position:absolute;bottom:0;width:100%;background:#1b9b8f;border-radius:5px 5px 0 0}.score-track i.mid{background:#e2b95c}.score-track i.low{background:#d45c60}.score-track b{position:absolute;left:-3px;right:-3px;height:2px;background:#25343e;z-index:1}.score-col small{font-size:.64rem;white-space:nowrap}.chart-legend{display:flex;flex-wrap:wrap;gap:12px;color:#128b83;font-size:.74rem}.mid-text{color:#ac7825}.low-text{color:#be4c4c}
+.budget-number{font-weight:800;font-size:1.65rem;color:#0e5b57;overflow-wrap:anywhere}.month-chart{display:flex;gap:5px;height:125px;align-items:flex-end;margin:18px 0}.month-chart>div{display:flex;height:100%;flex:1;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}.month-chart i{display:block;width:90%;background:linear-gradient(#16a99b,#84ccc4);min-height:2px;border-radius:4px}.month-chart small{font-size:.58rem}.status-line{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e5eeec;padding:7px 0;font-size:.82rem}
+.doc-preview{max-height:75vh;background:#dce5e5;border:0;padding:22px 14px;overflow:auto}
+.paper{background:#fff;color:#161616;font:11.5pt/1.5 Georgia,"Times New Roman",serif;margin:0 auto 16px;width:min(100%,794px);min-height:1000px;padding:54px 56px;box-shadow:0 6px 18px #24383b26;overflow-wrap:anywhere}
+.paper h2{font-family:Georgia,serif;font-size:17px;line-height:1.4}.paper-front>h2{text-align:center;margin:0 0 30px}.paper p{white-space:pre-line}.paper li{margin-bottom:5px}.paper-cover{display:flex;align-items:stretch;text-align:center}.paper-frame{width:100%;border:3px double #426f70;padding:36px 13px;display:flex;flex-direction:column;align-items:center;justify-content:space-around;gap:15px;min-height:880px}
+.paper-frame h1{font-size:24px;line-height:1.3;margin:0}.paper-frame h2{font-size:17px;margin:0}.paper-logo{width:150px;height:150px;object-fit:contain}.paper-emblem{display:grid;place-items:center;border:3px solid #296966;border-radius:50%;width:120px;height:120px;font:700 30px Georgia;color:#296966}.paper-date{text-align:right;margin-top:30px}.sign-space{height:58px}.paper .sign{gap:38px 20px;text-align:center}.paper-running{font:10px system-ui;color:#52716f;border-bottom:1px solid #b1c2c0;padding-bottom:6px;margin-bottom:20px}.paper table{min-width:0!important;table-layout:fixed;border-collapse:collapse}.paper .tablewrap{border:0;overflow:visible}.paper td,.paper th{color:#222;border:1px solid #879895;font:9px/1.4 Georgia,serif;padding:5px;white-space:normal;position:static;word-break:normal;overflow-wrap:anywhere}.paper th{background:#edf3f1}.paper-wide{width:min(100%,1040px);min-height:720px;padding:34px}.paper .report-block{margin:0}
+@media(max-width:1060px){.dash-grid{grid-template-columns:1fr}.scope{flex-wrap:wrap;justify-content:flex-end}.priority-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:660px){.layout{display:block}.scope select{max-width:125px}.paper{width:650px;min-height:840px;padding:38px}.paper-wide{width:900px;min-height:640px}.paper-frame{min-height:740px}.priority-grid{grid-template-columns:1fr}.school-logo{align-items:flex-start}.page-exports{justify-content:flex-start}}
+@page pbdwide{size:A4 landscape;margin:14mm}
+@media print{
+ @page{size:A4 portrait;margin:18mm 16mm 18mm 20mm}
+ #print .paper{width:auto;min-height:0;margin:0;padding:0;box-shadow:none;break-before:page;break-after:auto;overflow:visible;color:#000}
+ #print .paper:first-child{break-before:auto}#print .paper-cover{min-height:250mm;display:flex}
+ #print .paper-frame{min-height:246mm;width:100%;border:3px double #333}
+ #print .paper-front{min-height:0}
+ #print .paper-wide{page:pbdwide}
+ #print .paper td,#print .paper th{font-size:8pt;line-height:1.3;padding:4px;background:white;border:1px solid #555}
+ #print .paper thead{display:table-header-group}
+ #print .paper tr{break-inside:avoid}
+ #print .paper-running{color:#333}
+}
+@media print{
+ @page{@bottom-center{content:counter(page);font:9pt Georgia;color:#555}}
+ @page pbdwide{@bottom-center{content:counter(page);font:9pt Georgia;color:#555}}
+}

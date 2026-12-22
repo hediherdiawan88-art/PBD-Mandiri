@@ -5,12 +5,13 @@ const PBD=(function(){
  const key='pbd-trial.v1', blank=()=>({version:1,schools:{},school:'',year:new Date().getFullYear()}), schoolForm=()=>({name:'',address:'',principal:'',chair:'',vision:'',mission:'',rapors:{},plans:{}}), planForm=()=>({priority:[],activities:[],budget:[],pagu:null,snapshots:[]});
  let db=blank(), page='home', tab='utama', search='', pending=null, selectedReport='', volatile=false;
  const scratch=new Map();
+ const deviceKey='pbd-mandiri.preview.device.v1'; let persistent=false;
  const draftStore={getItem:k=>{try{return scratch.get(k)??sessionStorage.getItem(k);}catch{return scratch.get(k);}},setItem:(k,v)=>{sessionStorage.setItem(k,v);scratch.set(k,v);},removeItem:k=>{scratch.delete(k);sessionStorage.removeItem(k);}};
  function archiveDownload(name,body,type){return download(name,body,type);}
   const sch=()=>db.schools[db.school], plan=()=>sch()?.plans[db.year]||planForm(), rp=()=>Object.values(sch()?.rapors||{}).sort((a,b)=>b.release-a.release);
  const cur=()=>rp().find(r=>String(r.release)===(selectedReport||String(plan().edition||'')))||rp()[0], prev=()=>rp().find(r=>r.release<cur()?.release);
  const main=()=>cur()?.indicators.filter(r=>r.code.split('.').length===2)||[];
- const views={home:'Dasbor',school:'Profil Sekolah',import:'Impor Rapor',analysis:'Hasil Analisis',benahi:'Benahi',rkjm:'RKJM',rkt:'RKT',rkas:'Rancangan RKAS',monev:'Monitoring & Evaluasi',review:'Telaah & Penetapan',report:'Laporan',doc:'Dokumen PBD',backup:'Cadangan Data',help:'Panduan & Acuan',feedback:'Beri Masukan'};
+ const views={home:'Dashboard',school:'Sekolah',import:'Unggah Rapor',analysis:'Hasil Analisis',benahi:'Benahi',rkjm:'RKJM',rkt:'RKT (RKJP)',rkas:'RKAS / ARKAS',monev:'Monitoring & Evaluasi',review:'Telaah & Penetapan',report:'Laporan',doc:'Dokumen PBD',backup:'Cadangan Data',help:'Panduan & Acuan',feedback:'Beri Masukan'};
  const months=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
  const sourceUrls={"regulation":"https://jdih.kemendikdasmen.go.id/sjdih/siperpu/dokumen/salinan/Salinan%20Permendikdasmen%2026%202025%20Standar%20Pengelolaan%20%28JDIH%29.pdf#page=4","pbd":"https://pusatinformasi.rumahpendidikan.kemendikdasmen.go.id/hc/id/articles/52441785548441-Tentang-Perencanaan-Berbasis-Data-PBD","rapor":"https://pusatinformasi.rumahpendidikan.kemendikdasmen.go.id/hc/id/articles/55397295522073-Indikator-Baru-pada-Rapor-Pendidikan-Tahun-Data-2025","bosp":"https://ditsd.kemendikdasmen.go.id/upload/pages/permendikdasmen-8-2026_1770859958.pdf#page=45","arkas":"https://pusatinformasi.rumahpendidikan.kemendikdasmen.go.id/hc/id/articles/52435395200921-Tentang-ARKAS"};
  const states=['Belum mulai','Berjalan','Terlaksana','Perlu tindak lanjut','Selesai ditinjau'];
@@ -20,6 +21,7 @@ const PBD=(function(){
    if(!/^\d{8}$/.test(k)||typeof s?.name!=='string'||!s.plans||!s.rapors) throw Error('Profil dalam cadangan tidak valid.');
    for(const r of Object.values(s.rapors)) if(!Number.isInteger(r.release)||!Array.isArray(r.indicators)||!Array.isArray(r.recs)) throw Error('Data rapor dalam cadangan tidak valid.');
    for(const p of Object.values(s.plans)) if(!['priority','activities','budget','snapshots'].every(k=>Array.isArray(p[k]))) throw Error('Data rencana dalam cadangan tidak valid.');
+   for(const p of Object.values(s.plans))if(p.programs!==undefined&&(!Array.isArray(p.programs)||p.programs.some(o=>!o||typeof o.id!=='string'||typeof o.name!=='string'||!Array.isArray(o.targets)||o.targets.length!==4)))throw Error('Program RKJM pada cadangan tidak valid.');
   }
   if(x.school&&!Object.hasOwn(x.schools,x.school)) throw Error('Sekolah aktif tidak ditemukan.');
   return x;
@@ -65,7 +67,7 @@ const PBD=(function(){
 
  const IC={review:'M4 5h16v14H4zM8 10h8M8 14h8M8 18h5',help:'M3 5h7a2 2 0 012 2v13a3 3 0 00-3-3H3zM21 5h-7a2 2 0 00-2 2v13a3 3 0 013-3h6z',home:'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10',school:'M3 9l9-5 9 5-9 5-9-5zM7 12v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5',import:'M12 3v12m0 0l-4-4m4 4l4-4M4 20h16',analysis:'M4 20V10m6 10V4m6 16v-7m4 7H2',benahi:'M9 18h6M10 22h4M12 2a7 7 0 00-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0012 2z',rkjm:'M3 12h4l3-8 4 16 3-8h4',rkt:'M4 5h16v15H4zM4 10h16M8 3v4m8-4v4',rkas:'M3 7h18v12H3zM3 11h18M7 15h3',monev:'M3 12a9 9 0 1018 0 9 9 0 00-18 0zM8 12l3 3 5-6',report:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5',doc:'M4 6a2 2 0 012-2h4l2 2h6a2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2z',backup:'M12 3C7 3 4 4.5 4 6.5v11C4 19.5 7 21 12 21s8-1.5 8-3.5v-11C20 4.5 17 3 12 3zM4 6.5C4 8.5 7 10 12 10s8-1.5 8-3.5M4 12c0 2 3 3.5 8 3.5s8-1.5 8-3.5'};
 IC.feedback='M4 4h16v12H9l-5 4zM8 8h8M8 12h6';
-const groups=[['Mulai',['home','school','import']],['Perencanaan',['analysis','benahi','rkjm','rkt','rkas']],['Pelaksanaan dan telaah',['monev','review']],['Dokumen dan data',['report','doc','backup','help','feedback']]];
+const groups=[['Mulai',['home','school','import']],['Perencanaan',['analysis','benahi','rkjm','rkt','rkas']],['Dokumen dan data',['report','doc','backup']],['Pelaksanaan dan telaah',['monev','review','help','feedback']]];
 const SKEL='<div class="skel k1"></div><div class="cards">'+'<div class="skel k2"></div>'.repeat(4)+'</div><div class="skel k3"></div>';
 const ROUTE='M28 168C60 168 70 92 100 92S140 136 172 136S212 62 244 62S284 104 300 104';
 const ART=()=>`<svg viewBox="0 0 320 220" aria-hidden="true">
@@ -79,7 +81,7 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
  function toast(m,bad=false){const el=$('#notice');clearTimeout(toastTimer);el.textContent=m;el.classList.toggle('error',bad);if(m)toastTimer=setTimeout(()=>{el.textContent='';},bad?8000:4800);}
  function tx(fn,msg='Perubahan disimpan di sesi ini.'){
    const old=clone(db);
-   try{fn(); draftStore.setItem(key,JSON.stringify(db)); volatile=false; paint(); toast(msg);return true;}
+   try{fn(); const raw=JSON.stringify(db);if(persistent){localStorage.setItem(deviceKey,raw);scratch.set(key,raw);try{sessionStorage.setItem(key,raw);}catch{}}else draftStore.setItem(key,raw); volatile=false; paint(); toast(msg);return true;}
    catch(e){db=old;toast(e.name==='QuotaExceededError'?'Penyimpanan penuh. Buat cadangan atau kurangi lampiran. Perubahan belum tersimpan.':e.message,true);return false;}
  }
  function pwrite(){const s=sch();if(!s)throw Error('Tambahkan profil sekolah terlebih dahulu.');return s.plans[db.year]??=(planForm());}
@@ -167,13 +169,52 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
  }
  function paint(animated=false){const token=++paintTok;
   $('#nav').innerHTML=groups.map(([g,ks])=>`<p class="ng">${g}</p>`+ks.map(v=>`<button type="button" data-act="go" data-id="${v}" ${page===v?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[v]}"/></svg>${E(views[v])}</button>`).join('')).join('');
-  $('#bar').innerHTML=`<button type="button" class="mobile" data-act="menu" aria-label="Menu">☰</button><span class="barlabel">Ruang kerja sekolah</span><div class="scope"><select id="school-picker" aria-label="Sekolah aktif">${opt('','Pilih sekolah',db.school)}${Object.entries(db.schools).map(([id,s])=>opt(id,s.name,db.school)).join('')}</select><input type="number" id="year-picker" aria-label="Tahun rencana" min="2000" max="2100" value="${db.year}">${db.school?btn('Mulai baru','new-session'):''}</div>`;
+  $('#bar').innerHTML=`<button type="button" class="mobile" data-act="menu" aria-label="Menu">☰</button><span class="barlabel">Ruang kerja sekolah</span><div class="scope"><select id="school-picker" aria-label="Sekolah aktif">${opt('','Pilih sekolah',db.school)}${Object.entries(db.schools).map(([id,s])=>opt(id,s.name,db.school)).join('')}</select>${rp().length&&page!=='analysis'?'<select id="rapor-picker" aria-label="Rapor aktif">'+rp().map(x=>opt(x.release,'Rapor '+x.release,cur()?.release)).join('')+'</select>':''}<input type="number" id="year-picker" aria-label="Tahun rencana" min="2000" max="2100" value="${db.year}">${db.school?btn('Mulai baru','new-session'):''}</div>`;
   $('#school-picker').disabled=Object.keys(db.schools).length<=1;
   $('#page-title').textContent=views[page];
   $('#tag').textContent=sch()?`${sch().name} • Tahun rencana ${db.year}`:'Uji coba terbuka · tanpa akun';
   $('#notice').textContent=volatile?'Penyimpanan tab belum dapat dibaca. Pulihkan cadangan jika diperlukan.':'';
   $('#notice').className='';
   const c=$('#content');if(animated&&!reduce()){c.className='';c.innerHTML=SKEL;setTimeout(()=>{if(token===paintTok)showView(c);},210);}else showView(c);
+ }
+ function schoolPage(s){
+  const fields=(spec)=>'<div class="fields">'+spec.map(([label,k,type,attr])=>field(label,k,s[k],type||'text',attr||'')).join('')+'</div>';
+  const card=(title,body)=>'<section class="profile-card"><h2>'+E(title)+'</h2>'+body+'</section>';
+  return form('school-form',card('Logo satuan pendidikan','<div class="school-logo">'+(s.logo&&safeFile({data:s.logo})?'<img alt="Logo sekolah" src="'+E(s.logo)+'">':'<div class="cover-mark">PBD</div>')+'<div><label>Logo sekolah (PNG, JPG, WEBP, maks. 300 KB)<input type="file" name="logo" accept="image/png,image/jpeg,image/webp"></label>'+ (s.logo?'<label class="inline"><input type="checkbox" name="removeLogo"> Hapus logo</label>':'')+'</div></div>')+
+   card('Identitas satuan pendidikan', '<div class="fields">'+field('Nama satuan pendidikan','name',s.name,'text','required')+field('NPSN','npsn',db.school,'text','required pattern="[0-9]{8}" maxlength="8"'+(db.school?' readonly':''))+'</div>'+fields([['NSS','nss'],['Akreditasi','accreditation'],['Alamat jalan','address'],['Desa / Kelurahan','village'],['Kecamatan','district'],['Kabupaten / Kota','region'],['Provinsi','province'],['Kode pos','postal'],['Telepon','phone','tel'],['Email','email','email'],['Website','website']]))+
+   card('Instansi pembina',fields([['Nama pemerintah daerah','government'],['Nama dinas','department'],['Kepala dinas','departmentHead']])+area('Ucapan terima kasih (satu pihak per baris)','acknowledgments',s.acknowledgments))+
+   card('Penanda tangan dan tim',fields([['Kepala sekolah','principal'],['NIP kepala sekolah','principalNip'],['Pengawas pembina','supervisor'],['NIP pengawas','supervisorNip'],['Ketua komite','committee'],['Bendahara BOS','treasurer'],['NIP bendahara','treasurerNip'],['Ketua tim penyusun','chair']])+area('Tim penyusun (nama – jabatan, satu per baris)','team',s.team))+
+   card('Pengesahan dan verifikasi',fields([['Tempat pengesahan','approvalPlace'],['Tanggal pengesahan','approvalDate','date'],['Verifikasi mulai','verifyStart','date'],['Verifikasi selesai','verifyEnd','date']]))+
+   card('Visi, misi, dan tujuan',area('Visi','vision',s.vision)+area('Misi (satu butir per baris)','mission',s.mission)+area('Tujuan sekolah (satu butir per baris)','goals',s.goals)+area('Latar belakang dan kondisi sekolah','background',s.background)), 'Simpan profil sekolah');
+ }
+ function indicatorName(code){return [code,cur()?.indicators.find(i=>i.code===code)?.label].filter(Boolean).join(' ');}
+ function exportsFor(part){return '<div class="actions page-exports">'+btn('Cetak PDF','print','part:'+part)+btn('Excel','excel','part:'+part)+'</div>';}
+ function dash(){
+  const p=plan(), r=cur(), items=main(), priorities=p.priority.map(o=>items.find(i=>i.code===o.code)).filter(Boolean);
+  const bucket=[['Baik',items.filter(i=>/baik|tinggi/i.test(i.rating)).length],['Sedang',items.filter(i=>/sedang/i.test(i.rating)).length],['Kurang',items.filter(i=>/kurang|rendah/i.test(i.rating)).length],['Lainnya / belum tersedia',items.filter(i=>!/baik|tinggi|sedang|kurang|rendah/i.test(i.rating)).length]];
+  const cap=items.length||1, max=Math.max(100,...items.map(i=>Math.max(i.score||0,delta(i).old?.score||0)));
+  const bars=items.map(i=>{const d=delta(i),color=/kurang|rendah/i.test(i.rating)?'low':/sedang/i.test(i.rating)?'mid':'high';return '<div class="score-col" title="'+E(indicatorName(i.code)+' · '+score(i.score,i.unit)+' · '+changeLabel(i,d.d))+'"><span class="score-track">'+(i.score==null?'': '<i class="'+color+'" style="height:'+Math.max(0,Math.min(100,i.score/max*100))+'%"></i>')+(d.d!=null&&d.old?.score!=null?'<b style="bottom:'+Math.max(0,Math.min(100,d.old.score/max*100))+'%"></b>':'')+'</span><small>'+E(i.code)+'</small></div>';}).join('');
+  const ms=months.map(m=>p.budget.filter(b=>b.month===m).reduce((n,b)=>n+(total(b)||0),0)), top=Math.max(1,...ms);
+  return '<div class="dash-grid"><div>'+section('Indikator prioritas','Rapor '+r.release,'<div class="priority-grid">'+(priorities.slice(0,3).map(i=>{const d=delta(i);return '<div class="priority-card"><small>'+E(indicatorName(i.code))+'</small><strong>'+E(score(i.score,i.unit))+'</strong>'+ratingBadge(i.rating)+'<small>'+E(changeLabel(i,d.d))+'</small></div>';}).join('')||'<p>Belum ada prioritas. '+link('Buka analisis','analysis')+'</p>')+'</div>')+
+   section('Perlu perhatian, di luar prioritas','Sinyal penurunan atau capaian rendah. Tinjau sebelum memilih prioritas.',t(['Indikator','Skor','Perubahan','Aksi'],alerts().filter(i=>!p.priority.some(o=>o.code===i.code)).slice(0,8).map(i=>[E(indicatorName(i.code)),E(score(i.score,i.unit)),E(reason(i)),btn('Tambah ke rencana','prior',i.code)])))+
+   section('Skor indikator '+r.release,'Batang = skor sekarang · garis = pembanding setara. Skala mengikuti nilai terbesar.', '<div class="score-scroll"><div class="score-chart">'+bars+'</div></div><div class="chart-legend"><span>● Baik / lainnya</span><span class="mid-text">● Sedang</span><span class="low-text">● Kurang</span></div>')+
+   section('RKT '+db.year,'Kegiatan aktif tahun ini.',t(['Indikator','Kegiatan','Biaya'],rktActs().slice(0,5).map(a=>[E(indicatorName(a.code)),E(a.program||a.name),E(a.fund)]))+link('Buka RKT','rkt'))+'</div><div>'+
+   section('Sebaran capaian','Indikator utama',bucket.map(([k,v])=>'<div class="distribution"><span>'+E(k)+'</span><strong>'+v+'</strong><div><i style="width:'+v/cap*100+'%"></i></div></div>').join(''))+
+   section('Rancangan anggaran '+db.year,'Total terhitung','<div class="budget-number">'+money(sum())+'</div><p>Pagu: '+money(p.pagu)+' · Sisa sementara: '+(p.pagu==null?'—':money(p.pagu-sum()))+'</p><div class="month-chart">'+ms.map((v,i)=>'<div title="'+E(months[i]+' '+money(v))+'"><i style="height:'+v/top*100+'%"></i><small>'+months[i].slice(0,3)+'</small></div>').join('')+'</div>'+link('Buka RKAS','rkas'))+
+   section('Status dokumen','Ruang kerja saat ini', [['Rapor',rp().length],['Benahi',p.activities.length],['RKJM',programs().length],['RKT',rktActs().length],['RKAS',p.budget.length],['Versi dokumen',p.snapshots.length]].map(([k,v])=>'<div class="status-line"><span>'+k+'</span>'+badge(v+' data',v?'':'neutral')+'</div>').join('')+link('Buka dokumen','doc'))+'</div></div>';
+ }
+ function programs(){return plan().programs||[];}
+ function programSeed(){
+  const p=pwrite(),r=cur(); if(!r)throw Error('Unggah Rapor terlebih dahulu.');
+  p.programs??=[];
+  for(const pr of p.priority){
+   if(p.programs.some(o=>o.code===pr.code))continue;
+   const i=r.indicators.find(x=>x.code===pr.code); const roots=rootsFor(r,pr.code);
+   p.programs.push({id:uid(),code:pr.code,name:'Penguatan '+(i?.label||pr.code)+(roots.length?' melalui '+[...new Set(roots.map(x=>x.root))].join('; '):''),baseline:i?.score??'',targets:[0,1,2,3].map(n=>p.activities.find(a=>a.code===pr.code&&a.milestones?.[n])?.milestones[n]||'')});
+  }
+ }
+ function editProgram(o){
+  modal('Program RKJM',form('program-form','<input type="hidden" name="id" value="'+E(o.id)+'">'+select('Indikator','code',[['','Pilih indikator'],...main().map(i=>[i.code,indicatorName(i.code)]),...(o.code&&!main().some(i=>i.code===o.code)?[[o.code,o.code]]:[])],o.code)+area('Program','name',o.name)+field('Skor awal','baseline',o.baseline,'text')+'<div class="fields">'+[0,1,2,3].map(i=>field('Target '+(db.year+i)+'/'+(db.year+i+1),'t'+i,o.targets[i])).join('')+'</div><p>Target merupakan keputusan sekolah, bukan angka resmi otomatis.</p>'));
  }
  function render(){
   const s=sch(), p=plan(), r=cur();
@@ -182,16 +223,15 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
 
   if(page==='review'&&s)return reviewPage();
   if(page==='home'){
+   if(s&&r)return exportsFor('dashboard')+dash();
    const next=!s?['Mulai: unggah Rapor','import']:!r?['Lanjutkan: impor Rapor','import']:!p.priority.length?['Lanjutkan: pilih prioritas','analysis']:!p.activities.length?['Lanjutkan: susun Benahi','benahi']:['Lanjutkan: tinjau draf Benahi','benahi'];
    return `<div class="hero"><div class="hero-t"><div class="eyebrow">Dari Rapor ke tindak lanjut</div><h2>Rencana kerja yang bisa ditelusuri.</h2><p>Unggah Rapor Pendidikan Excel. Nama sekolah, NPSN, dan indikator dibaca dari berkas. Lanjutkan menyusun rencana, lalu unduh hasilnya.</p>${btn(next[0],'go',next[1],'primary')}</div><div class="hero-art">${ART()}</div></div><div class="cards">${[['Rapor dibaca',rp().length],['Prioritas sekolah',p.priority.length],['Kegiatan rencana',p.activities.length],['Belanja terhitung',money(sum())]].map(([l,v])=>`<div class="tile"><span>${l}</span><strong${typeof v==='number'?` data-n="${v}"`:''}>${v}</strong></div>`).join('')}</div>`+
     section('Perlu perhatian','Sinyal awal, bukan prioritas resmi atau keputusan sekolah.',t(['Indikator','Skor','Alasan'],alerts().slice(0,10).map(x=>[E(x.code+' '+x.label),E(f(x.score)+(x.unit==='%'?'%':'')),E(reason(x))])))+
     section('Prioritas kerja tim','Pilih tahap sesuai pekerjaan sekolah. Telaah dan penetapan dilakukan setelah rencana siap.',`<div class="actions">${link('1. Cek Rapor','import')}${link('2. Susun rencana','analysis')}${link('3. Catat pelaksanaan','monev')+link('Cek kesiapan dokumen','review')}</div>`)+section('Bantu uji coba','Coba impor Rapor, lihat analisis, atau unduh satu laporan. Ceritakan bagian yang masih membuat ragu.',btn('Beri masukan','go','feedback'));
   }
-  if(page==='school'&&!s)return section('Profil diambil dari Rapor','Unggah Excel Rapor Pendidikan untuk mengisi identitas awal sekolah.',btn('Unggah Rapor','go','import','primary'));
-  if(page==='school')return section('Profil aktif','Perubahan profil tidak mengubah Rapor sumber.',form('school-form',
-    `<div class="fields">${field('NPSN','npsn',db.school,'text','required pattern="[0-9]{8}" maxlength="8"'+(s?' readonly':''))}${field('Nama sekolah','name',s?.name,'text','required')}${field('Alamat','address',s?.address)}${field('Kepala sekolah','principal',s?.principal)}${field('Ketua tim / penyusun','chair',s?.chair)}</div>${area('Visi','vision',s?.vision)}${area('Misi','mission',s?.mission)}`));
-  if(page==='backup')return section('Cadangkan atau pindahkan data','Isian disimpan selama tab ini terbuka, termasuk saat halaman dimuat ulang. Unduh cadangan JSON untuk melanjutkan setelah menutup tab atau pindah perangkat.',`<div class="actions">${btn('Unduh cadangan lengkap','backup','','primary')}${btn('Pulihkan cadangan','restore')}</div><p>Cadangan berisi data sekolah dan lampiran. Bagikan hanya kepada pihak berwenang.</p>`);
-  if(page==='import')return section('Impor Rapor Pendidikan','Pilih Excel (.xlsx) asli dari Rapor Pendidikan. Bisa memilih beberapa edisi untuk sekolah yang sama. Berkas tidak dikirim ke server.',`<input id="xlsx" type="file" accept=".xlsx" multiple><div id="preview"></div>`)+section('Arsip Rapor','Edisi mengikuti judul kolom skor. Tahun AN dan tanggal pemutakhiran ditampilkan terpisah; tahun terbit hanya dicatat jika diketahui.',t(['Edisi di berkas','Tahun AN literasi','Tahun terbit (konfirmasi)','Berkas diperbarui','Indikator','Sumber'],rp().map(x=>[x.release,x.data??'—',x.publication??'—',E(x.updated||'—'),x.indicators.length,E(x.filename)])))+rp().map(x=>section('Pratinjau prioritas Rapor '+x.release,'Urutan, skor, dan akar masalah dari lembar rekomendasi prioritas.',priorPreview(x))).join('');
+  if(page==='school')return (s?exportsFor('profile'):'')+schoolPage(s||schoolForm());
+  if(page==='backup')return section('Penyimpanan perangkat','Gunakan hanya pada perangkat pribadi. Data tersimpan lokal, bukan sinkronisasi server.',btn(persistent?'Nonaktifkan penyimpanan perangkat':'Aktifkan penyimpanan perangkat','persist','','primary')+'<p>'+ (persistent?'Aktif — data tetap ada setelah tab ditutup.':'Mode sesi — data hilang ketika tab ditutup.')+'</p>')+section('Cadangkan atau pindahkan data','Isian disimpan selama tab ini terbuka, termasuk saat halaman dimuat ulang. Unduh cadangan JSON untuk melanjutkan setelah menutup tab atau pindah perangkat.',`<div class="actions">${btn('Unduh cadangan lengkap','backup','','primary')}${btn('Pulihkan cadangan','restore')}</div><p>Cadangan berisi data sekolah dan lampiran. Bagikan hanya kepada pihak berwenang.</p>`);
+  if(page==='import')return section('Impor Rapor Pendidikan','Pilih Excel (.xlsx) asli dari Rapor Pendidikan. Bisa memilih beberapa edisi untuk sekolah yang sama. Berkas tidak dikirim ke server.',`<div class="upload-zone"><strong>Unggah file Rapor Pendidikan (.xlsx)</strong><p>Excel asli, dapat memilih lebih dari satu edisi.</p><input id="xlsx" type="file" accept=".xlsx" multiple></div><div id="preview"></div>`)+section('Arsip Rapor','Edisi mengikuti judul kolom skor. Tahun AN dan tanggal pemutakhiran ditampilkan terpisah; tahun terbit hanya dicatat jika diketahui.',t(['Edisi di berkas','Tahun AN literasi','Tahun terbit (konfirmasi)','Berkas diperbarui','Indikator','Sumber'],rp().map(x=>[x.release,x.data??'—',x.publication??'—',E(x.updated||'—'),x.indicators.length,E(x.filename)])))+rp().map(x=>section('Pratinjau prioritas Rapor '+x.release,'Urutan, skor, dan akar masalah dari lembar rekomendasi prioritas.',priorPreview(x))).join('');
   if(!s)return section('Unggah Rapor terlebih dahulu','Nama sekolah, indikator dan rekomendasi diambil dari berkas Excel Rapor Pendidikan.',btn('Unggah Rapor','go','import','primary'));
   if(page==='analysis'){
    if(!r)return section('Rapor belum tersedia','Impor Rapor untuk melihat indikator dan rekomendasi.',link('Impor Rapor','import'));
@@ -199,21 +239,21 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
    return section('Edisi Rapor '+r.release,`Tahun AN literasi: ${r.data??'belum dikonfirmasi'} · Skor tahun lalu mengikuti kolom pembanding pada Rapor. Perubahan tampil hanya jika dapat dibandingkan.`,controls+'<div id="analysis-table">'+analysisTable()+'</div>');
   }
   const toolbar=`<div class="actions">${btn('Tambah kegiatan','edit','','primary')}${btn('Ambil dari prioritas','from-prior')}</div>`;
-  if(page==='benahi')return section('Identifikasi, Refleksi, Benahi','Draf dari rekomendasi prioritas Rapor. Sesuaikan program, kegiatan, dan tahun pelaksanaan bersama tim sekolah.',toolbar+t(['Identifikasi','Akar masalah','Program Benahi','Kegiatan Benahi','Tahun','Aksi'],actRows(p.activities,'benahi')));
-  if(page==='rkjm')return section(`RKJM ${db.year}–${db.year+3}`,'Tetapkan skor awal dan target tiap tahun saat mengubah kegiatan. Tidak ada target otomatis yang dianggap resmi.',toolbar+t(['Indikator','Program','Awal',...[0,1,2,3].map(i=>String(db.year+i)),'Aksi'],actRows(p.activities,'rkjm')));
-  if(page==='rkt')return section('Rencana Kerja Tahunan '+db.year,'Kegiatan lintas tahun dibawa sebagai draf saat tahun rencananya dibuka. Isian per tahun bisa disunting terpisah; realisasi, bukti, dan nominal anggaran tidak disalin.',toolbar+t(['Indikator','Kegiatan','Penanggung jawab','Target','Bulan','Biaya','Aksi'],actRows(rktActs(),'rkt')));
+  if(page==='benahi')return exportsFor('benahi')+section('Identifikasi, Refleksi, Benahi','Draf dari rekomendasi prioritas Rapor. Sesuaikan program, kegiatan, dan tahun pelaksanaan bersama tim sekolah.',toolbar+t(['Identifikasi','Akar masalah','Program Benahi','Kegiatan Benahi','Tahun','Aksi'],actRows(p.activities,'benahi')));
+  if(page==='rkjm')return exportsFor('rkjm')+section(`RKJM ${db.year}/${db.year+1} – ${db.year+3}/${db.year+4}`,'Program per indikator; target empat tahun dapat disunting.','<div class="actions">'+btn('Buat dari prioritas','seed-program','','primary')+btn('Tambah program','program')+btn('Simulasi target','target-sim')+'</div>'+t(['Indikator','Program','Awal',...[0,1,2,3].map(i=>(db.year+i)+'/'+(db.year+i+1)),'Aksi'],programs().map(o=>[E(indicatorName(o.code)),E(o.name),E(o.baseline),...o.targets.map(E),btn('Ubah','program',o.id)+btn('Hapus','delete-program',o.id,'quiet')]))+(programs().length?'':'<p>Gunakan tombol Buat dari prioritas atau tambah program. Target lama pada Benahi tetap tersimpan.</p>'));
+  if(page==='rkt')return exportsFor('rkt')+section('Rencana Kerja Tahunan '+db.year,'Kegiatan lintas tahun tetap terhubung ke Benahi; edit rincian pelaksanaan untuk tahun aktif.',toolbar+t(['No','Identifikasi','Akar masalah','Kegiatan Benahi','Implementasi','Sasaran / PIC','Waktu','Biaya','Aksi'],rktActs().map((a,i)=>[i+1,E(indicatorName(a.code)),E(a.root),E(a.program||a.name),E(a.reason||a.name),E([a.target,a.person].filter(Boolean).join(' · ')),E(a.schedule||a.month||'—'),badge(a.fund),btn('Ubah','edit',a.id)+btn('Hapus','delete-act',a.id,'quiet')])));
   if(page==='rkas'){
    const b=p.budget.filter(x=>total(x)===null).length;
-   return `<div class="cards">${[['Pagu',p.pagu==null?'Belum diisi':money(p.pagu)],['Terhitung',b===p.budget.length&&b>0?'Belum dihitung':money(sum())],['Sisa sementara',p.pagu==null||b>0?'—':money(p.pagu-sum())],['Harga / volume belum lengkap',b]].map(([k,v])=>`<div class="tile"><span>${k}</span><strong>${v}</strong></div>`).join('')}</div>`+
+   return exportsFor('rkas')+`<div class="cards">${[['Pagu',p.pagu==null?'Belum diisi':money(p.pagu)],['Terhitung',b===p.budget.length&&b>0?'Belum dihitung':money(sum())],['Sisa sementara',p.pagu==null||b>0?'—':money(p.pagu-sum())],['Harga / volume belum lengkap',b]].map(([k,v])=>`<div class="tile"><span>${k}</span><strong>${v}</strong></div>`).join('')}</div>`+
     section('Rancangan RKAS '+db.year,'Hanya rancangan kerja, bukan input atau dokumen resmi ARKAS.',`<div class="actions">${btn('Tarik dari RKT','from-rkt','','primary')}${btn('Tambah belanja','budget')}${btn('Atur pagu','pagu')}${btn('Pagu per sumber','cap')}</div>`+(p.pagu!==null&&sum()>p.pagu?'<p class="warning">Total tercatat melebihi pagu.</p>':'')+
-    t(['Kegiatan','Uraian','Bulan','Volume','Harga satuan','Total','Sumber / kode','Status','Aksi'],p.budget.map(b=>{
-     const a=actBy(b.activity), stale=b.activity&&(!a||a.fund!=='Berbiaya'||a.name!==b.sourceName||a.month!==b.sourceMonth||!activeThisYear(a));return [E(a?.name||b.sourceName||'Belanja manual'),E(b.description),E(b.month),E(b.qty==null?'—':f(b.qty)+' '+b.unit),money(b.price),money(total(b)),E([b.source,b.code].filter(Boolean).join(' / ')),stale?badge('Tinjau perubahan RKT','warn'):badge('Draf'),btn('Ubah','budget',b.id)+btn('Hapus','delete-budget',b.id,'quiet')];
+    t(['Kegiatan Benahi','Kegiatan ARKAS','Uraian barang/jasa','Bulan','Volume','Harga satuan','Total','Sumber / kode','Status','Aksi'],p.budget.map(b=>{
+     const a=actBy(b.activity), stale=b.activity&&(!a||a.fund!=='Berbiaya'||a.name!==b.sourceName||a.month!==b.sourceMonth||!activeThisYear(a));return [E(a?.program||a?.name||b.sourceName||'Belanja manual'),E(b.arkasActivity||b.mapping||'—'),E(b.description),E(b.month),E(b.qty==null?'—':f(b.qty)+' '+b.unit),money(b.price),money(total(b)),E([b.source,b.code].filter(Boolean).join(' / ')),stale?badge('Tinjau perubahan RKT','warn'):badge('Draf'),btn('Ubah','budget',b.id)+btn('Hapus','delete-budget',b.id,'quiet')];
     })))+section('Ringkasan per sumber dana','Bandingkan pagu dan belanja. Nama sumber diambil dari baris belanja; pagu yang belum diisi tidak dihitung nol.',t(['Sumber','Pagu','Belanja terhitung','Sisa','Belum dihitung'],fundRows().map(x=>[E(x[0]),money(x[1]),money(x[2]),x[3]===null?'—':money(x[3]),x[4]])));
   }
   if(page==='monev')return section('Monitoring, evaluasi, dan tindak lanjut','Pisahkan bukti realisasi dari rencana. Isi refleksi dan tindak lanjut setelah kegiatan.',t(['Kegiatan','PJ','Status','Realisasi','Biaya nyata','Tindak lanjut','Batas waktu','Bukti','Aksi'],actRows(rktActs(),'monev')));
   if(page==='report'||page==='doc'){
    const names=reportSections();
-   return section(page==='doc'?'Paket Dokumen PBD':'Laporan per bagian','Simpan versi jika ingin mempertahankan salinan yang tidak berubah saat rencana disunting.',`<div class="actions">${page==='report'?`<select id="part" aria-label="Bagian laporan">${opt('all','Semua bagian','all')}${names.map(([k,n])=>opt(k,n,'' )).join('')}</select>`:''}${btn('Cetak / Simpan PDF','print','','primary')}${btn('Word (.docx)','word')}${btn('Excel (.xlsx)','excel')}${btn('Simpan versi','snapshot')}</div><div class="doc-preview">${documentHtml(model(),null)}</div>`)+
+   return section(page==='doc'?'Paket Dokumen PBD':'Laporan per bagian','Simpan versi jika ingin mempertahankan salinan yang tidak berubah saat rencana disunting.',`<div class="actions">${page==='report'?`<select id="part" aria-label="Bagian laporan">${opt('all','Semua bagian','all')}${names.map(([k,n])=>opt(k,n,'' )).join('')}</select>`:''}${btn('Cetak / Simpan PDF','print','','primary')}${btn('Word (.docx)','word')}${btn('Excel (.xlsx)','excel')}${btn('Simpan versi','snapshot')}${page==='doc'?btn('Impor data perencanaan (.json)','restore'):''}</div><div class="doc-preview">${documentHtml(model(),null)}</div>`)+
     section('Versi tersimpan','Versi mengikuti kondisi saat disimpan.',t(['Tanggal','Sekolah / tahun','Aksi'],p.snapshots.map(x=>[E(new Date(x.date).toLocaleString('id-ID')),E(x.doc.name+' / '+x.doc.year)+'<br>'+badge(x.doc.stage||'Draf arsip lama'),btn('PDF','print',x.id)+btn('Word','word',x.id)+btn('Excel','excel',x.id)])));
   }
   return '';
@@ -221,6 +261,7 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
  function analysisTable(){
   const r=cur(), priorities=plan().priority; if(!r)return '';
   const match=(...xs)=>xs.join(' ').toLowerCase().includes(search.trim().toLowerCase());
+  if(tab==='prior')return t(['Indikator','Akar masalah','Program Benahi','Kegiatan Benahi','Aksi'],priorities.flatMap(p=>rootsFor(r,p.code)).filter(x=>match(x.code,x.root,x.title,x.reason)).map(x=>[E(indicatorName(x.code)),E(rootLabel(r,x)),E(x.title),E(x.reason||x.title),plan().activities.some(a=>(a.origin===x.id||a.originKey===recKey(x))&&activeThisYear(a))?badge('Ada di RKT'):btn('Jadikan kegiatan','rec',x.id)]));
   if(tab==='rek')return t(['Kode','Akar masalah','Program Benahi','Kegiatan Benahi','Aksi'],r.recs.filter(x=>match(x.code,x.root,x.title,x.reason)).sort((a,b)=>Number(b.prior)-Number(a.prior)).map(x=>[E(x.code)+(x.prior?' <br>'+badge('Prioritas Rapor'):''),E(rootLabel(r,x)),E(x.title),E(x.reason||x.title),btn('Jadikan kegiatan','rec',x.id)+(x.mapping?' <small>Padanan ARKAS tersedia</small>':'')]));
   const selected=tab==='prior'?priorities.map(p=>r.indicators.find(x=>x.code===p.code)).filter(Boolean):r.indicators.filter(x=>tab==='sub'?x.code.split('.').length>2:x.code.split('.').length===2);
   const heads=['Kode','Indikator','Capaian','Skor '+r.release,r.oldRelease?'Tahun lalu · '+r.oldRelease:'Tahun lalu','Perubahan',...(tab==='prior'?['Akar masalah']:[]),'Aksi'];
@@ -252,16 +293,16 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
  function editActivity(a){
   const r=cur(), years=activityYears(a), opts=[...new Set([...(r?.indicators||[]).filter(x=>x.code.split('.').length===2||x.code===a.code).map(x=>x.code),...(a.code?[a.code]:[])])];
   const period=[...new Set([[0,1,2,3].map(i=>db.year+i),years].flat())].sort((a,b)=>a-b);
-  modal(a.origin?'Ubah Benahi':'Kegiatan Benahi',form('activity-form',
+  modal(page==='rkt'?'Rincian RKT':a.origin?'Ubah Benahi':'Kegiatan Benahi',form('activity-form',
    `<input type="hidden" name="id" value="${E(a.id)}"><input type="hidden" name="origin" value="${E(a.origin||'')}"><input type="hidden" name="period" value="${period.join(',')}">
    ${select('Identifikasi masalah','code',[['','Pilih indikator (opsional)'],...opts.map(c=>[c,c+' '+(r?.indicators.find(x=>x.code===c)?.label||'')])],a.code)}
    ${area('Refleksi / akar masalah (L2)','root',a.root)}${area('Program Benahi','program',a.program||a.name)}${area('Kegiatan Benahi','reason',a.reason||a.name)}${field('Nama singkat kegiatan (untuk RKT)','name',a.name,'text','required')}
-   <div class="fields">${period.map(y=>select('Dilaksanakan '+y,'do'+y,['Ya','Tidak'],years.includes(y)?'Ya':'Tidak')).join('')}</div>
-   <details class="planning-detail"><summary>Jadwal, penanggung jawab, target, dan anggaran</summary><div class="fields">${field('Penanggung jawab','person',a.person)}${select('Bulan','month',[['','Belum dijadwalkan'],...months],a.month)}${select('Kebutuhan anggaran','fund',['Belum diputuskan','Tanpa biaya','Berbiaya'],a.fund)}${field('Target kegiatan','target',a.target)}${field('Ukuran keberhasilan / cara mengukur','measure',a.measure)}${field('Skor awal','baseline',a.baseline)}${a.milestones.map((x,i)=>field('Target '+(db.year+i),'m'+i,x)).join('')}</div></details>`));
+   <div class="fields">${period.map(y=>select('Dilaksanakan '+y+'/'+(y+1),'do'+y,['Ya','Tidak'],years.includes(y)?'Ya':'Tidak')).join('')}</div>
+   <details class="planning-detail" ${page==='rkt'?'open':''}><summary>Jadwal, penanggung jawab, target, dan anggaran</summary><div class="fields">${field('Sasaran','audience',a.audience)}${field('Penanggung jawab (PIC)','person',a.person)}${field('Waktu pelaksanaan','schedule',a.schedule)}${field('Sumber daya','resources',a.resources)}${area('Kegiatan inspirasi','inspiration',a.inspiration||a.program)}${select('Bulan','month',[['','Belum dijadwalkan'],...months],a.month)}${select('Kebutuhan anggaran','fund',['Belum diputuskan','Tanpa biaya','Berbiaya'],a.fund)}${field('Target kegiatan','target',a.target)}${field('Ukuran keberhasilan / cara mengukur','measure',a.measure)}${field('Skor awal','baseline',a.baseline)}${a.milestones.map((x,i)=>field('Target '+(db.year+i),'m'+i,x)).join('')}</div></details>`));
  }
  function editBudget(b){
   const acts=plan().activities.filter(a=>a.fund==='Berbiaya'||a.id===b.activity);
-  modal('Belanja rancangan RKAS',form('budget-form',`<input type="hidden" name="id" value="${E(b.id)}"><div class="fields">${select('Terkait kegiatan','activity',[['','Belanja manual'],...acts.map(a=>[a.id,a.name])],b.activity)}${field('Uraian','description',b.description,'text','required')}${select('Bulan','month',months,b.month)}${field('Volume','qty',b.qty,'number','min="0" step="any"')}${field('Satuan','unit',b.unit)}${field('Harga satuan (Rp)','price',b.price,'number','min="0" step="1"')}${field('Sumber dana','source',b.source)}${field('Kode program / rekening','code',b.code)}</div>${area('Rujukan komponen / alasan belanja manual','justification',b.justification)}${actBy(b.activity)?.mapping?`<details><summary>Padanan kegiatan dari Rapor (perlu ditinjau)</summary><p style="white-space:pre-line">${E(actBy(b.activity).mapping)}</p></details>`:''}`));
+  modal('Belanja rancangan RKAS',form('budget-form',`<input type="hidden" name="id" value="${E(b.id)}"><div class="fields">${select('Terkait kegiatan','activity',[['','Belanja manual'],...acts.map(a=>[a.id,a.name])],b.activity)}${field('Kegiatan ARKAS','arkasActivity',b.arkasActivity||actBy(b.activity)?.mapping||'')}${field('Uraian barang/jasa','description',b.description,'text','required')}${select('Bulan','month',months,b.month)}${field('Volume','qty',b.qty,'number','min="0" step="any"')}${field('Satuan','unit',b.unit)}${field('Harga satuan (Rp)','price',b.price,'number','min="0" step="1"')}${field('Sumber dana','source',b.source)}${field('Kode program','code',b.code)}${field('Program (SNP)','snp',b.snp)}${field('Kode kegiatan','activityCode',b.activityCode)}${field('Kode rekening','accountCode',b.accountCode)}</div>${area('Rujukan komponen / alasan belanja manual','justification',b.justification)}${actBy(b.activity)?.mapping?`<details><summary>Padanan kegiatan dari Rapor (perlu ditinjau)</summary><p style="white-space:pre-line">${E(actBy(b.activity).mapping)}</p></details>`:''}`));
  }
  function editLog(a){
   modal('Catat pelaksanaan',form('log-form',`<input type="hidden" name="id" value="${E(a.id)}"><p>${E(a.name)}</p><div class="fields">${select('Status','status',states,a.status)}${field('Tanggal pelaksanaan','date',a.date,'date')}${field('Realisasi anggaran (Rp)','spent',a.spent,'number','min="0" step="1"')}${field('Batas tindak lanjut','deadline',a.deadline,'date')}</div>${area('Realisasi kegiatan','actual',a.actual)}${area('Temuan dan refleksi','evaluation',a.evaluation)}${area('Tindak lanjut','follow',a.follow)}<label>Bukti JPG, PNG, WebP, atau PDF (maks. 300 KB per berkas)<input type="file" name="evidence" accept="image/jpeg,image/png,image/webp,application/pdf" multiple></label>`+
@@ -371,12 +412,14 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
  function reportSections(){return [['analysis','Analisis Rapor'],['benahi','Identifikasi, Refleksi, Benahi'],['rkjm','Rencana Kerja Jangka Menengah'],['rkt','Rencana Kerja Tahunan'],['rkas','Rancangan RKAS'],['monthly','Rekap Bulanan'],['monev','Monitoring, Evaluasi, dan Tindak Lanjut'],['review','Refleksi, Rapat, dan Penetapan'],['fund','Ringkasan per Sumber Dana'],['follow','Riwayat Evaluasi Berkala']];}
  function model(){
   const s=sch(), p=plan();
-  const out={name:s.name,npsn:db.school,year:db.year,release:cur()?.release??'Belum tersedia',data:cur()?.data??'Belum dikonfirmasi',address:s.address,principal:s.principal,chair:s.chair,vision:s.vision,mission:s.mission,blocks:{}};
+  const out={name:s.name,npsn:db.school,year:db.year,release:cur()?.release??'Belum tersedia',data:cur()?.data??'Belum dikonfirmasi',address:s.address,principal:s.principal,chair:s.chair,vision:s.vision,mission:s.mission,profile:Object.fromEntries(Object.entries(s).filter(([k])=>!['rapors','plans'].includes(k))),blocks:{}};
+  out.blocks.profile=[['Identitas','Keterangan'],['Nama sekolah',s.name],['NPSN',db.school],...Object.entries(s).filter(([k,v])=>!['name','logo','rapors','plans'].includes(k)&&typeof v==='string'&&v).map(([k,v])=>[{address:'Alamat',principal:'Kepala sekolah',principalNip:'NIP kepala sekolah',supervisor:'Pengawas pembina',supervisorNip:'NIP pengawas',committee:'Ketua komite',treasurer:'Bendahara BOS',treasurerNip:'NIP bendahara',chair:'Ketua tim',goals:'Tujuan sekolah',vision:'Visi',mission:'Misi',district:'Kecamatan',region:'Kabupaten / Kota',province:'Provinsi',village:'Desa / Kelurahan',government:'Pemerintah daerah',department:'Dinas',departmentHead:'Kepala dinas',team:'Tim penyusun',approvalPlace:'Tempat pengesahan',approvalDate:'Tanggal pengesahan',verifyStart:'Verifikasi mulai',verifyEnd:'Verifikasi selesai',postal:'Kode pos',phone:'Telepon',email:'Email',website:'Website',nss:'NSS',accreditation:'Akreditasi',background:'Latar belakang',acknowledgments:'Ucapan terima kasih'}[k]||k,v])];
+  out.blocks.dashboard=[['Indikator','Skor','Capaian','Perubahan'],...main().map(i=>[indicatorName(i.code),score(i.score,i.unit),i.rating,changeLabel(i,delta(i).d)])];
   out.blocks.analysis=[['Kode','Indikator','Capaian','Skor '+out.release,'Tahun lalu','Perubahan','Akar masalah prioritas / alasan'],...(cur()?.indicators||[]).map(r=>{const d=delta(r), pr=p.priority.find(x=>x.code===r.code);return [r.code,r.label,r.rating||'Tidak tersedia',r.score==null?'Tidak tersedia':f(r.score)+(r.unit==='%'?'%':''),score(d.old?.score,d.old?.unit),changeLabel(r,d.d),pr?[pr.note,...rootsFor(cur(),r.code).map(rec=>rootLabel(cur(),rec))].join(' • '):''];})];
   out.blocks.benahi=[['Indikator','Akar masalah','Program Benahi','Kegiatan Benahi','Tahun'],...p.activities.map(a=>[a.code,a.root,a.program||a.name,a.reason||a.name,activityYears(a).join(', ')||'Belum dijadwalkan'])];
-  out.blocks.rkjm=[['Indikator','Program','Awal',...[0,1,2,3].map(i=>String(db.year+i))],...p.activities.map(a=>[a.code,a.program||a.name,a.baseline,...[0,1,2,3].map(i=>activityYears(a).includes(db.year+i)?(a.milestones[i]||'Direncanakan'):'—')])];
-  out.blocks.rkt=[['Indikator','Kegiatan','Penanggung jawab','Target','Ukuran keberhasilan','Bulan','Kebutuhan biaya'],...rktActs().map(a=>[a.code,a.name,a.person,a.target,a.measure||'',a.month,a.fund])];
-  out.blocks.rkas=[['Kegiatan','Uraian','Bulan','Volume','Satuan','Harga satuan','Total','Sumber dana','Kode'],...p.budget.map(b=>[actBy(b.activity)?.name||b.sourceName,b.description,b.month,b.qty,b.unit,b.price??'Belum diisi',total(b)??'Belum dihitung',b.source,b.code])];
+  out.blocks.rkjm=[['Indikator','Program','Awal',...[0,1,2,3].map(i=>(db.year+i)+'/'+(db.year+i+1))],...(programs().length?programs().map(o=>[indicatorName(o.code),o.name,o.baseline,...o.targets]):p.activities.map(a=>[indicatorName(a.code),a.program||a.name,a.baseline,...[0,1,2,3].map(i=>activityYears(a).includes(db.year+i)?(a.milestones[i]||'Direncanakan'):'—')]))];
+  out.blocks.rkt=[['No','Identifikasi','Akar masalah','Kegiatan Benahi','Kegiatan inspirasi','Penjelasan kegiatan','Biaya','Sasaran / target','PIC','Waktu','Sumber daya'],...rktActs().map((a,i)=>[i+1,indicatorName(a.code),a.root,a.program||a.name,a.inspiration||a.program,a.reason||a.name,a.fund,[a.audience,a.target,a.measure].filter(Boolean).join(' / '),a.person,a.schedule||a.month,a.resources||''])];
+  out.blocks.rkas=[['Kegiatan Benahi','Kegiatan ARKAS','Uraian','Bulan','Jumlah / satuan','Harga satuan','Total','Sumber dana','Program / kode / rekening'],...p.budget.map(b=>[actBy(b.activity)?.name||b.sourceName,b.arkasActivity||'',b.description,b.month,[b.qty,b.unit].filter(x=>x!=null).join(' '),b.price??'Belum diisi',total(b)??'Belum dihitung',b.source,[b.snp,b.code,b.activityCode,b.accountCode].filter(Boolean).join(' / ')])];
   out.blocks.monthly=[['Bulan','Jumlah kegiatan RKT','Jumlah belanja','Total terhitung (Rp)','Belum dihitung'],...[...months,''].map(m=>{const b=p.budget.filter(x=>x.month===m);return [m||'Belum dijadwalkan',p.activities.filter(a=>a.month===m&&activeThisYear(a)).length,b.length,b.reduce((s,x)=>s+(total(x)??0),0),b.filter(x=>total(x)===null).length];})];
   out.blocks.monev=[['Kegiatan','PJ','Status','Tanggal','Realisasi','Realisasi Rp','Refleksi','Tindak lanjut','Batas','Bukti'],...rktActs().map(a=>[a.name,a.person,a.status,a.date,a.actual,a.spent??'Belum dicatat',a.evaluation,a.follow,a.deadline,a.evidence.map(x=>x.name).join('; ')])];
   const rev=reviewData();
@@ -388,13 +431,25 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
   out.summary=`Pagu: ${p.pagu==null?'belum diisi':money(p.pagu)}. Total sementara: ${money(sum())}. Belanja belum lengkap: ${p.budget.filter(b=>total(b)===null).length}.`;
   return out;
  }
- const docWidths={review:[24,76],fund:[30,18,18,18,16],follow:[20,11,12,15,13,15,14],analysis:[9,34,16,10,10,10,11],benahi:[9,24,29,27,11],rkjm:[9,42,9,10,10,10,10],rkt:[9,22,13,16,16,11,13],rkas:[20,16,10,8,8,10,9,10,9],monthly:[20,20,18,22,20],monev:[18,9,10,8,11,9,9,10,8,8]};
+ const docWidths={profile:[30,70],dashboard:[52,14,16,18],review:[24,76],fund:[30,18,18,18,16],follow:[20,11,12,15,13,15,14],analysis:[9,34,16,10,10,10,11],benahi:[9,24,29,27,11],rkjm:[9,42,9,10,10,10,10],rkt:[4,9,11,15,12,16,6,8,6,6,7],rkas:[20,16,10,8,8,10,9,10,9],monthly:[20,20,18,22,20],monev:[18,9,10,8,11,9,9,10,8,8]};
  function documentHtml(d,part){
-  const cover=part?'':`<div class="cover"><div class="cover-mark">PBD</div><p>DOKUMEN SEKOLAH</p><h1>Perencanaan Berbasis Data</h1><h2>${E(d.name)}</h2><p>NPSN ${E(d.npsn)} • Tahun rencana ${d.year}</p><p>Edisi pada berkas ${E(d.release)} · Tahun AN literasi ${E(d.data)}</p><p>Tahun terbit: ${E(d.publication||'Belum dikonfirmasi')} · ${E(d.stage||'Draf arsip lama')}</p></div><h2>Lembar pengesahan</h2><p>${E(d.name)}${d.address?', '+E(d.address):''}</p><p>Disusun sebagai dokumen perencanaan sekolah tahun ${d.year}. Pengesahan dan tanda tangan dilakukan setelah telaah tim sekolah.</p><div class="sign"><div>Ketua tim / penyusun<br><br><br>${E(d.chair||'________________')}</div><div>Kepala sekolah<br><br><br>${E(d.principal||'________________')}</div></div><h2>Pendahuluan</h2><p>Perencanaan ini memuat pemilihan prioritas, program perbaikan, kegiatan tahunan, rancangan pembiayaan, dan pemantauan pelaksanaan berdasarkan Rapor Pendidikan dan refleksi tim sekolah.</p><h3>Tujuan</h3><p>${E(d.purpose||'Belum diisi')}</p><h3>Visi</h3><p>${E(d.vision||'Belum diisi')}</p><h3>Misi</h3><p>${E(d.mission||'Belum diisi')}</p>`;
-  return cover+reportSections().filter(([k])=>!part||k===part).map(([k,n])=>`<section class="report-block"><h2>${E(n)}</h2>${k==='rkas'?`<p>${E(d.summary)} Dokumen ini berupa rancangan.</p>`:''}${t(d.blocks[k]?.[0]||[],(d.blocks[k]||[]).slice(1).map(row=>row.map(E))).replace('<table>','<table><colgroup>'+docWidths[k].map(w=>'<col style="width:'+w+'%">').join('')+'</colgroup>')}</section>`).join('')+
-   ((!part||part==='monev')&&d.evidence?.length?`<section class="report-block"><h2>Lampiran foto</h2><div class="photos">${d.evidence.filter(safeFile).map(x=>`<figure><img src="${E(x.data)}" alt="${E(x.name)}"><figcaption>${E(x.activity+' · '+x.name)}</figcaption></figure>`).join('')}</div></section>`:'');
+  const q=d.profile||{}, list=(x)=>String(x||'').split(/\n/).map(x=>x.trim()).filter(Boolean);
+  const lines=x=>list(x).length?'<ol>'+list(x).map(z=>'<li>'+E(z)+'</li>').join('')+'</ol>':'<p>Belum diisi</p>';
+  const date=E([q.approvalPlace,q.approvalDate].filter(Boolean).join(', ')||'Tempat dan tanggal pengesahan: belum diisi');
+  const logo=q.logo&&/^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(q.logo)?'<img class="paper-logo" src="'+E(q.logo)+'" alt="Logo sekolah">':'<div class="paper-emblem">PBD</div>';
+  const paper=(cls,body)=>'<section class="paper '+cls+'">'+body+'</section>';
+  const sign=(label,name,nip='')=>'<div>'+E(label)+'<div class="sign-space"></div><strong>'+E(name||'_____________________')+'</strong>'+(nip?'<br>NIP '+E(nip):'')+'</div>';
+  let cover=part?'':paper('paper-cover','<div class="paper-frame"><h1>DOKUMEN<br>PERENCANAAN BERBASIS DATA</h1><h2>RKJM · RKT · RANCANGAN RKAS</h2><p>RAPOR PENDIDIKAN EDISI '+E(d.release)+'</p>'+logo+'<h2>'+E(d.name)+'</h2><p>NPSN '+E(d.npsn)+'<br>'+E([q.district,q.region,q.province].filter(Boolean).join(' · '))+'</p><p>TAHUN RENCANA '+E(d.year)+'</p><small>'+E(d.stage||'Draf kerja')+'</small></div>')+
+   paper('paper-front','<h2>LEMBAR PENGESAHAN DAN VERIFIKASI</h2><p>Dokumen perencanaan '+E(d.name)+' tahun '+E(d.year)+' disusun untuk ditelaah dan ditetapkan oleh satuan pendidikan.</p><p>Periode verifikasi: '+E(q.verifyStart||'—')+' s.d. '+E(q.verifyEnd||'—')+'</p><p class="paper-date">'+date+'</p><div class="sign">'+sign('Ketua komite',q.committee)+sign('Kepala sekolah',d.principal,q.principalNip)+sign('Pengawas pembina',q.supervisor,q.supervisorNip)+sign('Ketua tim penyusun',d.chair)+'</div><p>Dokumen ini merupakan draf hingga pengesahan dilakukan.</p>')+
+   paper('paper-front','<h2>KATA PENGANTAR</h2><p>Dokumen ini disusun sebagai pedoman perencanaan berbasis data '+E(d.name)+'. Rencana disusun berdasarkan evaluasi Rapor Pendidikan, refleksi bersama, dan kebutuhan satuan pendidikan.</p><p>Ucapan terima kasih kepada pihak yang mendukung penyusunan dokumen:</p>'+lines(q.acknowledgments)+'<p class="paper-date">'+date+'</p><div class="sign">'+sign('Kepala sekolah',d.principal,q.principalNip)+'</div>')+
+   paper('paper-front','<h2>DAFTAR ISI</h2><ol><li>Profil satuan pendidikan</li><li>Pendahuluan, visi, misi, dan tujuan</li>'+reportSections().map(([k,n])=>'<li>'+E(n)+'</li>').join('')+'</ol>')+
+   paper('paper-front','<h2>PROFIL SATUAN PENDIDIKAN</h2>'+t(['Identitas','Keterangan'],[['Nama',d.name],['NPSN',d.npsn],['NSS',q.nss],['Akreditasi',q.accreditation],['Alamat',[d.address,q.village,q.district,q.region,q.province,q.postal].filter(Boolean).join(', ')],['Kontak',[q.phone,q.email,q.website].filter(Boolean).join(' · ')],['Instansi',[q.government,q.department,q.departmentHead].filter(Boolean).join(' · ')],['Kepala sekolah',d.principal],['Pengawas pembina',q.supervisor],['Bendahara',q.treasurer]].map(row=>row.map(E)))+'<h3>Tim penyusun</h3>'+lines(q.team))+
+   paper('paper-front','<h2>PENDAHULUAN</h2><h3>Latar belakang</h3><p>'+E(q.background||'Perencanaan disusun berdasarkan Rapor Pendidikan dan refleksi kebutuhan sekolah.')+'</p><h3>Visi</h3><p>'+E(d.vision||'Belum diisi')+'</p><h3>Misi</h3>'+lines(d.mission)+'<h3>Tujuan sekolah</h3>'+lines(q.goals||d.purpose));
+  return cover+(part==='profile'?[['profile','Profil satuan pendidikan']]:part==='dashboard'?[['dashboard','Ringkasan indikator utama']]:reportSections()).filter(([k])=>!part||k===part).map(([k,n])=>{
+   const rows=d.blocks[k]||[], cols=rows[0]?.length||1, widths=docWidths[k]?.length===cols?docWidths[k]:Array(cols).fill(100/cols);
+   return paper('report-block '+(['rkt','rkas','monev'].includes(k)?'paper-wide':''),'<div class="paper-running">'+E(d.name)+' · '+E(d.year)+'</div><h2>'+E(n)+'</h2>'+(k==='rkas'?'<p>'+E(d.summary)+' Dokumen rancangan, bukan dokumen ARKAS resmi.</p>':'')+t(rows[0]||[],rows.slice(1).map(row=>row.map(E))).replace('<table>','<table><colgroup>'+widths.map(w=>'<col style="width:'+w+'%">').join('')+'</colgroup>'));
+  }).join('')+((!part||part==='monev')&&d.evidence?.length?paper('report-block','<h2>Lampiran foto</h2><div class="photos">'+d.evidence.filter(safeFile).map(x=>'<figure><img src="'+E(x.data)+'" alt="'+E(x.name)+'"><figcaption>'+E(x.activity+' · '+x.name)+'</figcaption></figure>').join('')+'</div>'):'');
  }
- 
  function reportNav(){
   const id=db.school; return id?`${id}-${db.year}`:'pbd';
  }
@@ -470,7 +525,7 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
   const name=(r.reason||r.title).replace(/^\s*1[.)]\s*/,'').split(/\n|(?<=\.)\s/)[0].trim().slice(0,160)||r.title;
   const a=newActivity(r.code,rootLabel(rapor,r),name,r.reason||r.title);
   const x=rapor.indicators.find(i=>i.code===r.code);
-  a.autoDraft=true;a.origin=r.id;a.originKey=recKey(r);a.program=r.title;a.mapping=r.mapping;a.baseline=x?.score==null?'':score(x.score,x.unit);a.month='';a.years=[db.year];
+  a.autoDraft=true;a.origin=r.id;a.originKey=recKey(r);a.program=r.title;a.inspiration=r.title;a.mapping=r.mapping;a.baseline=x?.score==null?'':score(x.score,x.unit);a.month='';a.years=[db.year];
   return a;
  }
  function addActivities(p,r,recs){
@@ -494,7 +549,7 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
  }
  function ensureBudget(p,a,manual=false){
   if(a.fund!=='Berbiaya'||!activeThisYear(a)||p.budget.some(b=>b.activity===a.id)||(!manual&&(p.skippedBudget||[]).includes(a.id)))return false;
-  p.budget.push({id:uid(),activity:a.id,sourceName:a.name,sourceMonth:a.month,description:a.name,month:a.month,qty:null,unit:'',price:null,source:'',code:''});
+  p.budget.push({id:uid(),activity:a.id,sourceName:a.name,sourceMonth:a.month,description:a.name,arkasActivity:a.mapping||'',month:a.month,qty:null,unit:'',price:null,source:'',code:''});
   return true;
  }
  function prepareAnnualPlan(rapor=cur()){
@@ -514,7 +569,7 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
     const untouched=local?.autoDraft&&!local.carryFrom&&local.status===states[0]&&local.spent==null&&!local.date&&!local.evaluation&&!local.follow&&!local.actual&&!local.deadline&&!local.evidence?.length&&!local.checks?.length&&!p.budget.some(b=>b.activity===local.id);
     if(local&&!untouched)continue;
     const a=newActivity(src.code,src.root,src.name,src.reason);
-    for(const k of ['id','origin','originKey','program','mapping','person','target','measure','baseline','month','fund','start','finish'])if(src[k]!=null)a[k]=src[k];
+    for(const k of ['id','origin','originKey','program','mapping','person','target','measure','baseline','month','fund','start','finish','audience','schedule','resources','inspiration'])if(src[k]!=null)a[k]=src[k];
     a.years=activityYears(src);
     a.milestones=[0,1,2,3].map(i=>src.milestones?.[db.year+i-Number(sourceYear)]||'');
     a.autoDraft=false;
@@ -543,8 +598,8 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
   const pagebreak='<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
   const table=(rows,widths)=>`<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map(k=>`<w:${k} w:val="single" w:sz="4" w:color="A7BDB5"/>`).join('')}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${widths.map(x=>`<w:gridCol w:w="${Math.floor(x*102)}"/>`).join('')}</w:tblGrid>${rows.map((r,i)=>`<w:tr>${i===0?'<w:trPr><w:tblHeader/></w:trPr>':''}${r.map(v=>`<w:tc>${i===0?'<w:tcPr><w:shd w:fill="E5F1EB"/></w:tcPr>':''}${para(v,i===0,18)}</w:tc>`).join('')}</w:tr>`).join('')}</w:tbl>`;
   let paragraphs=para('DOKUMEN PERENCANAAN BERBASIS DATA',true,34,true)+para(d.name,true,28,true)+para(`NPSN ${d.npsn} · Tahun rencana ${d.year} · Edisi Rapor ${d.release} (tahun AN literasi ${d.data}) · ${d.stage||'Draf arsip lama'}`,false,21,true);
-  if(!part)paragraphs+= pagebreak+para('Lembar Pengesahan',true,28)+para(d.address)+para('Ketua tim / penyusun: '+(d.chair||'________________'))+para('Kepala sekolah: '+(d.principal||'________________'))+para('Pendahuluan',true,28)+para('Dokumen ini merangkum prioritas, program perbaikan, rencana kerja, rancangan anggaran, dan pemantauan pelaksanaan.')+para('Visi',true,24)+para(d.vision||'Belum diisi')+para('Misi',true,24)+para(d.mission||'Belum diisi');
-  for(const [k,n] of reportSections())if(!part||part===k)paragraphs+=para(n,true,28)+(k==='rkas'?para(d.summary+' Dokumen ini berupa rancangan.'): '')+table(d.blocks[k]||[['Bagian'],['Belum tercatat pada versi ini']],docWidths[k])+para('');
+  if(!part)paragraphs+= pagebreak+para('Lembar Pengesahan',true,28)+para(d.address)+para('Ketua tim / penyusun: '+(d.chair||'________________'))+para('Kepala sekolah: '+(d.principal||'________________'))+para('Pendahuluan',true,28)+para('Dokumen ini merangkum prioritas, program perbaikan, rencana kerja, rancangan anggaran, dan pemantauan pelaksanaan.')+para('Profil sekolah: '+[d.profile?.nss,d.profile?.accreditation,d.profile?.district,d.profile?.region,d.profile?.province].filter(Boolean).join(' · '))+para('Pengawas: '+(d.profile?.supervisor||'—'))+para('Tim penyusun: '+(d.profile?.team||'—'))+para('Tujuan: '+(d.profile?.goals||d.purpose||'—'))+para('Visi',true,24)+para(d.vision||'Belum diisi')+para('Misi',true,24)+para(d.mission||'Belum diisi');
+  for(const [k,n] of (part==='profile'||part==='dashboard'?[[part,part==='profile'?'Profil sekolah':'Dashboard']]:reportSections()))if(!part||part===k)paragraphs+=para(n,true,28)+(k==='rkas'?para(d.summary+' Dokumen ini berupa rancangan.'): '')+table(d.blocks[k]||[['Bagian'],['Belum tercatat pada versi ini']],docWidths[k].length===d.blocks[k]?.[0]?.length?docWidths[k]:(d.blocks[k]?.[0]||['Bagian']).map(()=>100/(d.blocks[k]?.[0]?.length||1)))+para('');
   const files={
    '[Content_Types].xml':'<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
    '_rels/.rels':'<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
@@ -556,8 +611,8 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
    const w=XLSX.utils.book_new();
    const intro=XLSX.utils.aoa_to_sheet([['Dokumen PBD',d.name],['NPSN',d.npsn],['Tahun rencana',d.year],['Edisi Rapor dalam Excel',d.release],['Tahun AN literasi',d.data],['Tahun terbit terkonfirmasi',d.publication||'Belum dikonfirmasi'],['Status dokumen',d.stage||'Draf arsip lama'],['Anggaran',d.summary]]);
    intro['!cols']=[{wch:25},{wch:70}];XLSX.utils.book_append_sheet(w,intro,'Profil');
-   const names={analysis:'Analisis Rapor',benahi:'Benahi',rkjm:'RKJM',rkt:'RKT',rkas:'Rancangan RKAS',monthly:'Rekap Bulanan',monev:'Monev dan RTL',review:'Rapat dan Penetapan',fund:'Per Sumber Dana',follow:'Evaluasi Berkala'};
-   for(const [k] of reportSections())if(!part||part===k){const data=d.blocks[k];if(!data)continue;const sheet=XLSX.utils.aoa_to_sheet(data);sheet['!cols']=data[0].map((name,i)=>({wch:i===0?17:Math.max(16,Math.min(47,String(name).length+10))}));XLSX.utils.book_append_sheet(w,sheet,names[k]);}
+   const names={profile:'Identitas Sekolah',dashboard:'Dashboard',analysis:'Analisis Rapor',benahi:'Benahi',rkjm:'RKJM',rkt:'RKT',rkas:'Rancangan RKAS',monthly:'Rekap Bulanan',monev:'Monev dan RTL',review:'Rapat dan Penetapan',fund:'Per Sumber Dana',follow:'Evaluasi Berkala'};
+   for(const [k] of (part==='profile'||part==='dashboard'?[[part]]:reportSections()))if(!part||part===k){const data=d.blocks[k];if(!data)continue;const sheet=XLSX.utils.aoa_to_sheet(data);sheet['!cols']=data[0].map((name,i)=>({wch:i===0?17:Math.max(16,Math.min(47,String(name).length+10))}));XLSX.utils.book_append_sheet(w,sheet,names[k]);}
    return archiveDownload(target+'.xlsx',XLSX.write(w,{bookType:'xlsx',type:'array'}),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
  }
  function action(ev){
@@ -566,8 +621,17 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
   if(a==='new-session'){
    if(!confirm('Mulai baru akan mengosongkan data di tab ini. Pastikan hasil atau cadangan yang dibutuhkan sudah diunduh. Lanjutkan?'))return;
    try{for(const k of Object.keys(sessionStorage))if(k===key||k.startsWith('pbd-trial.draft:'))sessionStorage.removeItem(k);}catch{}
-   scratch.clear();db=blank();pending=null;selectedReport='';return nav('home');
+   if(persistent){try{localStorage.removeItem(deviceKey);}catch(e){return toast(e.message,true);}persistent=false;}scratch.clear();db=blank();pending=null;selectedReport='';return nav('home');
   }
+  if(a==='persist'){
+   if(persistent){if(!confirm('Nonaktifkan dan hapus salinan data perangkat? Data sesi saat ini tetap ada.'))return;try{draftStore.setItem(key,JSON.stringify(db));localStorage.removeItem(deviceKey);persistent=false;paint();}catch(e){toast(e.message,true);}return;}
+   if(!confirm('Simpan data sekolah di browser perangkat ini hingga dihapus? Jangan gunakan pada komputer umum.'))return;
+   try{localStorage.setItem(deviceKey,JSON.stringify(db));persistent=true;paint();toast('Penyimpanan perangkat aktif.');}catch(e){toast('Penyimpanan perangkat tidak tersedia.',true);}return;
+  }
+  if(a==='target-sim')return modal('Simulasi target RKJM',form('target-sim-form',field('Kenaikan draf per tahun (poin, skala 0–100)','step','3','number','min="0" max="100" step="0.1" required')+'<p>Hanya mengisi target yang masih kosong pada program dengan skor awal numerik 0–100. Target wajib ditelaah sekolah.</p>','Isi target draf'));
+  if(a==='seed-program')return tx(programSeed,'Draf program baru dibuat; isi target bersama tim.');
+  if(a==='program')return editProgram(id?programs().find(o=>o.id===id):{id:uid(),code:'',name:'',baseline:'',targets:['','','','']});
+  if(a==='delete-program'){if(confirm('Hapus program RKJM ini? Kegiatan Benahi / RKT tetap ada.'))return tx(()=>{pwrite().programs=programs().filter(o=>o.id!==id);});return;}
   if(a==='go')return nav(id);
   if(a==='menu')return document.body.classList.toggle('nav-open');
   if(a==='close')return close();
@@ -611,7 +675,7 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
   if(a==='restore')return modal('Pulihkan cadangan',`<p>Pemulihan akan mengganti isi PBD Mandiri di browser ini. Unduh cadangan kondisi sekarang jika masih diperlukan.</p>`+form('restore-form','<label>Cadangan JSON<input type="file" name="file" accept=".json" required></label><label class="inline"><input name="okay" type="checkbox" required> Ganti data lokal dengan isi berkas ini</label>','Pulihkan'));
   if(a==='snapshot')return tx(()=>pwrite().snapshots.unshift({id:uid(),date:new Date().toISOString(),doc:model()}),'Versi dokumen disimpan. Revisi berikutnya tidak mengubah versi ini.');
   if(['print','word','excel'].includes(a)){
-   const analysisOnly=id==='current-analysis', archive=id&&!analysisOnly, doc=archive?plan().snapshots.find(x=>x.id===id)?.doc:model(), v=analysisOnly?'analysis':archive?'all':$('#part')?.value||'all', part=v==='all'?null:v;
+   const explicit=id.startsWith('part:')?id.slice(5):'', analysisOnly=id==='current-analysis', archive=id&&!analysisOnly&&!explicit, doc=archive?plan().snapshots.find(x=>x.id===id)?.doc:model(), v=explicit|| (analysisOnly?'analysis':archive?'all':$('#part')?.value||'all'), part=v==='all'?null:v;
    if(!doc)return;
    const target='PBD-'+doc.npsn+'-'+doc.year+(part?'-'+part:'')+(archive?'-arsip':'');
    const titles={word:'Menyusun dokumen Word',excel:'Menyusun lembar Excel',print:'Menyiapkan halaman cetak'};
@@ -642,8 +706,17 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
     return;
    }
    if(id==='school-form'){
-    if(!sch()||db.school!==d.npsn||!d.name.trim())throw Error('Periksa nama dan NPSN sekolah.');
-    ok=tx(()=>{const {npsn,...rest}=d;Object.assign(sch(),rest);selectedReport='';});
+    if(!/^\d{8}$/.test(d.npsn)||!d.name.trim()||db.school&&db.school!==d.npsn)throw Error('Periksa nama dan NPSN sekolah.');
+    if(d.verifyStart&&d.verifyEnd&&d.verifyEnd<d.verifyStart)throw Error('Tanggal akhir verifikasi tidak boleh mendahului awal.');
+    let logo=sch()?.logo||'';
+    if(d.removeLogo)logo='';
+    if(d.logo?.size){if(d.logo.size>307200||!['image/png','image/jpeg','image/webp'].includes(d.logo.type))throw Error('Logo harus PNG/JPG/WEBP maksimal 300 KB.');logo=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(d.logo);});if(!safeFile({data:logo}))throw Error('Logo tidak valid.');}
+    ok=tx(()=>{const {npsn,logo:ignore,removeLogo,...rest}=d;db.school=npsn;db.schools[npsn]??=schoolForm();Object.assign(sch(),rest,{logo});selectedReport='';});
+   }
+   if(id==='target-sim-form'){const step=Number(d.step);if(!Number.isFinite(step)||step<0||step>100)throw Error('Kenaikan harus antara 0 dan 100.');ok=tx(()=>{for(const o of programs()){const v=asNumber(o.baseline);if(v==null||v<0||v>100)continue;o.targets=o.targets.map((x,i)=>x!==''&&x!=null?x:String(Math.round(Math.min(100,v+step*(i+1))*100)/100));}},'Target draf diisi; target yang sudah ditetapkan tidak diubah.');}
+   if(id==='program-form'){
+    if(!d.name.trim())throw Error('Isi nama program.');
+    ok=tx(()=>{const p=pwrite();p.programs??=[];const o={id:d.id,code:d.code,name:d.name,baseline:d.baseline,targets:[d.t0,d.t1,d.t2,d.t3]};const prev=p.programs.find(x=>x.id===d.id);if(prev)Object.assign(prev,o);else p.programs.push(o);});
    }
    if(id==='import-form'){
     if(!pending?.length)throw Error('Pilih berkas Rapor terlebih dahulu.');
@@ -684,7 +757,7 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
     ok=tx(()=>{
      const p=pwrite(), old=p.activities.find(x=>x.id===d.id), source=cur()?.recs.find(r=>r.id===d.origin), a=old||newActivity();
      a.autoDraft=false;
-     Object.assign(a,Object.fromEntries(['code','root','name','program','reason','person','month','fund','target','measure','baseline','origin'].map(k=>[k,d[k]])),{id:d.id,years,start:years[0]??null,finish:years.at(-1)??null,milestones:[d.m0,d.m1,d.m2,d.m3],mapping:old?.mapping||source?.mapping||'',originKey:old?.originKey||(source?recKey(source):'')});
+     Object.assign(a,Object.fromEntries(['code','root','name','program','reason','person','month','fund','target','measure','baseline','origin','audience','schedule','resources','inspiration'].map(k=>[k,d[k]])),{id:d.id,years,start:years[0]??null,finish:years.at(-1)??null,milestones:[d.m0,d.m1,d.m2,d.m3],mapping:old?.mapping||source?.mapping||'',originKey:old?.originKey||(source?recKey(source):'')});
      if(!old)p.activities.push(a);
      ensureBudget(p,a);
     });
@@ -726,6 +799,7 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
  }
  async function change(ev){
   const x=ev.target;
+  if(x.id==='part'){const part=x.value;$('.doc-preview').innerHTML=documentHtml(model(),part==='all'?null:part);return;}
   if(x.id==='school-picker'){tx(()=>{db.school=x.value;selectedReport='';pending=null;prepareAnnualPlan();},'');return;}
   if(x.id==='year-picker'){if(!x.checkValidity()||!x.value){paint();return toast('Tahun rencana harus di antara 2000 dan 2100.',true);}return tx(()=>{db.year=Number(x.value);selectedReport='';prepareAnnualPlan();},'');}
   if(x.id==='rapor-picker'){const e=x.value;return tx(()=>{const p=pwrite();p.edition=Number(e);p.manualEdition=true;selectedReport='';},'Edisi Rapor aktif disimpan untuk tahun rencana ini.');}
@@ -747,9 +821,9 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
   }
  }
  async function boot(){
-  try{const saved=draftStore.getItem(key);if(saved)db=validate(JSON.parse(saved));}catch{volatile=true;}
+  try{let savedDevice=null;try{savedDevice=localStorage.getItem(deviceKey);}catch{}const saved=savedDevice||draftStore.getItem(key);if(saved){db=validate(JSON.parse(saved));persistent=!!savedDevice;}}catch{volatile=true;}
   if(sch()){
-   const old=clone(db), before=JSON.stringify(db);try{prepareAnnualPlan();const after=JSON.stringify(db);if(before!==after)draftStore.setItem(key,after);}catch{db=old;volatile=true;}
+   const old=clone(db), before=JSON.stringify(db);try{prepareAnnualPlan();const after=JSON.stringify(db);if(before!==after){draftStore.setItem(key,after);if(persistent)localStorage.setItem(deviceKey,after);}}catch{db=old;volatile=true;}
   }
   $('.layout').hidden=false;
   document.addEventListener('click',action);
@@ -766,4 +840,5 @@ function count(){if(reduce())return;document.querySelectorAll('[data-n]').forEac
  }
  return {boot,parseBook,validate};
 })(); if(typeof module!=='undefined')module.exports=PBD; else PBD.boot();
+
 
